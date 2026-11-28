@@ -130,6 +130,18 @@ DEFAULT_FRAMESHIFT_PENALTY = 20.0
 # 20, 25 and 30 gave 436, 440, 443 and 443 mito stops; internal-stop costs of
 # 15 to 30 the same ends; a search of 10, 20, 30, 50, 100 codons 583, 596,
 # 611, 617, 618 plastid stops.
+# For a lineage whose stops are read through (common/lineage.py, fern and
+# lycophyte): no stop read through in a plastid profile's last this many
+# columns (orfedit >= 0.2.2, --stop-edit-end-margin; transsplice >= 0.3.4
+# for spliced genes). There a read-through cannot be told from the gene's
+# own stop: held out by genus on 11 ferns' plastid genes, of the stops read
+# through 0-30 columns from a profile's end none was edited in the RNA
+# (34, all in genes then called past their stop: the references run on
+# past these genes, whose stop was read as Gln, and the gene ran 2 to 35
+# codons to the next stop), and from 30 columns on the edited ones begin
+# (10 of 11 at 30-40). Not for mitochondrial genes, which do edit stops
+# close to the end: 15 of 18 in their last 10 columns were in the RNA.
+PLASTID_STOP_EDIT_END_MARGIN = 30
 DEFAULT_STOP_SEARCH = 50
 DEFAULT_INTERNAL_STOP_PENALTY = 20.0
 DEFAULT_END_MARGIN = 25
@@ -389,6 +401,7 @@ def run_orfedit(
     known_edit_penalty: float | None = None,
     novel_edit_penalty: float | None = None,
     upstream_start: tuple[str, ...] = (),
+    edited_stop: tuple[str, ...] = (),
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """One orfedit scan-batch over `rows`; (gene calls, edits, frameshifts)
     as all-string frames. upstream_start: genes started at the most
@@ -398,9 +411,32 @@ def run_orfedit(
     known_edit_penalty, novel_edit_penalty: for profiles with editing sites
     (pssm.EDIT_COLUMN), a C-to-U edit at a column edited in the references
     and at any other, in place of edit_penalty."""
+    stop_margin = 0
+    if stop_edit_penalty is not None and any(r["organelle"] == "pltd" for r in rows):
+        if supports_option(orfedit, "--stop-edit-end-margin"):
+            stop_margin = PLASTID_STOP_EDIT_END_MARGIN
+            if any(r["organelle"] != "pltd" for r in rows):
+                # the margin is for plastid genes only: one run for each organelle
+                kw = dict(
+                    threads=threads, flank=flank, edit_penalty=edit_penalty, frameshift_penalty=frameshift_penalty,
+                    stop_edit_penalty=stop_edit_penalty, reverse_edit_penalty=reverse_edit_penalty,
+                    known_edit_penalty=known_edit_penalty, novel_edit_penalty=novel_edit_penalty, upstream_start=upstream_start,
+                    edited_stop=edited_stop,
+                )
+                mito = run_orfedit(orfedit, [r for r in rows if r["organelle"] != "pltd"], f"{tag}.mito", work_dir, **kw)
+                pltd = run_orfedit(orfedit, [r for r in rows if r["organelle"] == "pltd"], f"{tag}.pltd", work_dir, **kw)
+                return tuple(pd.concat([a, b], ignore_index=True) for a, b in zip(mito, pltd))
+        else:
+            log.warning(
+                f"scan_editing: {orfedit} has no --stop-edit-end-margin (orfedit 0.2.2) - plastid stops may be read "
+                f"through at a gene's end"
+            )
     manifest_path = work_dir / f"manifest.{tag}.tsv"
     write_manifest(rows, manifest_path)
-    log.info(f"scan_editing: {tag} manifest has {len(rows)} rows -> {manifest_path}")
+    log.info(
+        f"scan_editing: {tag} manifest has {len(rows)} rows -> {manifest_path}"
+        + (f" (no stop read through in a profile's last {stop_margin} columns)" if stop_margin else "")
+    )
     calls_out, edits_out = work_dir / f"edited_gene_calls.{tag}.tsv", work_dir / f"predicted_edits.{tag}.tsv"
     shifts_out = work_dir / f"frameshifts.{tag}.tsv"
     cmd = [
@@ -433,8 +469,12 @@ def run_orfedit(
         pd.DataFrame(columns=FRAMESHIFT_COLUMNS).to_csv(shifts_out, sep="\t", index=False)
     if upstream_start:
         cmd += ["--upstream-start", ",".join(upstream_start)]
+    if edited_stop and supports_option(orfedit, "--edited-stop"):
+        cmd += ["--edited-stop", ",".join(edited_stop)]
     if stop_edit_penalty is not None:
         cmd += ["--stop-edit-penalty", str(stop_edit_penalty)]
+    if stop_margin:
+        cmd += ["--stop-edit-end-margin", str(stop_margin)]
     if reverse_edit_penalty is not None:
         cmd += ["--reverse-edit-penalty", str(reverse_edit_penalty)]
     if known_edit_penalty is not None:
@@ -673,7 +713,8 @@ def scan(
         # editing-site costs (lin.follows_sites).
         runs = {
             lin.DEFAULT_LINEAGE: run_orfedit(
-                orfedit, rows, lin.DEFAULT_LINEAGE, work_dir, stop_edit_penalty=stop, upstream_start=upstream, **flat
+                orfedit, rows, lin.DEFAULT_LINEAGE, work_dir, stop_edit_penalty=stop, upstream_start=upstream,
+                edited_stop=lin.edited_stop_genes(lineage), **flat
             )
         }
         default_flat = runs[lin.DEFAULT_LINEAGE]
@@ -710,7 +751,8 @@ def scan(
             tag = lineage if o == "mito" else f"{lineage}.{o}"
             own_opts = {**flat, "edit_penalty": lin.edit_penalty(lineage) or edit_penalty}
             part = run_orfedit(
-                orfedit, lrows, tag, work_dir, stop_edit_penalty=stop, reverse_edit_penalty=rev, **own_opts
+                orfedit, lrows, tag, work_dir, stop_edit_penalty=stop, reverse_edit_penalty=rev,
+                edited_stop=lin.edited_stop_genes(lineage), **own_opts
             )
             own_parts.append(part)
             log.info(f"scan_editing: {part[0]['gene'].nunique()} {o} genes use {lineage} profiles")
@@ -747,7 +789,8 @@ def scan(
         if site_species:
             srows = [r for r in rows if r["species"] in site_species]
             again = run_orfedit(
-                orfedit, srows, f"{lin.DEFAULT_LINEAGE}.sites", work_dir, stop_edit_penalty=stop, upstream_start=upstream, **opts
+                orfedit, srows, f"{lin.DEFAULT_LINEAGE}.sites", work_dir, stop_edit_penalty=stop, upstream_start=upstream,
+                edited_stop=lin.edited_stop_genes(lineage), **opts
             )
             runs[lin.DEFAULT_LINEAGE] = tuple(
                 pd.concat([old[~old["species"].isin(site_species)], new], ignore_index=True)

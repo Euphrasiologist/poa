@@ -210,13 +210,20 @@ transsplice 0.3.0: older ones cannot read the profiles that record
 editing sites, and poa stops with a message saying so.
 
 Read frameshifts in spliced genes with care. In the DToL mitochondria
-9% of reconstructed genes carry one (ccmFc 29%, rpl2 26%, nad5 16%, nad7
-7%), most at a handful of positions shared by hundreds of assemblies
-(ccmFc profile column 470 in 193, nad1 column 132 in 184, nad5 column 248 in 143)
-- so a high `dtol_assemblies` there says the gene differs from the
-template at that point in that lineage, not that the assembly is wrong.
-In plastids fewer than 1% of reconstructed genes have one (rps16 3%,
-clpP 1%).
+(transsplice 0.3.3, with rpl2's short form below) 2.5% of reconstructed
+genes carry one: rpl2 10%, rps3 8%, rps10 4%, nad7 3%, ccmFc and nad5 1%.
+Many sit at positions shared by many assemblies, so a high
+`dtol_assemblies` there says the gene differs from the template at that
+point in that lineage, not that the assembly is wrong. Mitochondrial rpl2
+is about 550 residues in monocots and early-diverging angiosperms but ends
+about 40 codons into exon 2 in eudicots, where the rest of the protein is
+encoded in the nucleus. The template is the long form, so a eudicot rpl2
+was read on past its stop into the remnant of the old 3' end through a
+frame change (Brassicaceae: 24 of 26 called with a frameshift, 390
+residues against RefSeq's 349). poa now reconstructs such a gene again in
+one reading frame and takes it when it is complete with an exon 2 of at
+most 200 bp: 58 eudicot rpl2 on the dataset, exon 2 54-171 bp. In plastids
+fewer than 1% of reconstructed genes have one (rps16 3%, clpP 1%).
 
 ### Exon placement
 
@@ -631,9 +638,18 @@ transsplice 0.3.3) and the psbF profiles trimmed to their Met
 (`build/rnaedit/pilot/remeasure033nb.sh`): single-exon genes aligned to
 99% or more 589 of 614, RNA edits found / calls right 81% / 81%
 (single-exon) and 77% / 83% (spliced), and 49 genes running past a stop
-codon the RNA never edits. Genes ending at their first stop more often
-read through one by the U-to-C edit ferns make at stops (ndhG, atpF,
-matK, rpl32, ndhK, 2 to 28 codons). Held out the same way, horsetail
+codon the RNA never edits. They had the gene's own stop read through, as
+Gln by the U-to-C edit ferns make at stops or as a stop inside the gene,
+to match profile columns the references have beyond this species' end,
+and ran 2 to 35 codons to the next stop. None of the stop edits 0-30
+columns from a plastid profile's end was in the RNA, so with orfedit 0.2.2
+and transsplice 0.3.4 poa reads no plastid stop through in a profile's
+last 30 columns (mitochondrial genes do edit stops that close to the end:
+15 of 18 in the last 10 columns). Fern psbJ ends at a stop made by a C-to-U
+edit, CGA read as UGA, in all five genera, and poa now ends it there. With
+both, 49 genes fall to 4, edits found and calls right are unchanged, and 11
+genes that now end at their own stop count as aligned below 99% (577 of
+614), being shorter than their references. Held out the same way, horsetail
 plastid genes align to 99% or more in 455 of 500 (9 species; the RNA
 shows almost no plastid editing) and clubmoss ones in 80 of 87 (2
 species, RNA edits found / calls right 79% / 60%).

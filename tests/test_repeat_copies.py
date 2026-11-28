@@ -107,5 +107,37 @@ class RepeatCopies(unittest.TestCase):
         self.assertEqual(bg.repeat_copies(self.rec, [{"loci": [locus("c", 1010, 1290)]}], {}), [])
 
 
+class AbsentIntrons(unittest.TestCase):
+    """build_gff.join_absent_introns: two template slots filled from one exon."""
+
+    def test_slots_sharing_a_codon_are_one_cds(self):
+        part = lambda n, a, b: {"contig": "c", "start": a, "end": b, "strand": "+", "score": 10.0, "exon_number": n, "phase": 0}  # noqa: E731
+        copy = {
+            "parts": [part(1, 0, 100), part(2, 500, 562), part(3, 559, 1054)],
+            "junctions": ["cis", "cis"],
+            "edits": [{"slot": 3, "genomic_pos": 600}, {"slot": 1, "genomic_pos": 50}],
+            "frameshifts": [{"slot": 3, "start": 700, "end": 701}],
+        }
+        self.assertEqual(bg.join_absent_introns(copy), 1)
+        self.assertEqual([(p["exon_number"], p["start"], p["end"]) for p in copy["parts"]], [(1, 0, 100), (2, 500, 1054)])
+        self.assertEqual(copy["junctions"], ["cis"])
+        self.assertEqual([e["slot"] for e in copy["edits"]], [2, 1])
+        self.assertEqual(copy["frameshifts"][0]["slot"], 2)
+        self.assertEqual(copy["introns_absent"], "2-3")
+        # exons end to end (no base shared) are one exon too
+        copy = {"parts": [part(1, 0, 99), part(2, 99, 300)], "junctions": ["cis"], "edits": [], "frameshifts": []}
+        self.assertEqual(bg.join_absent_introns(copy), 1)
+        self.assertEqual([(p["start"], p["end"]) for p in copy["parts"]], [(0, 300)])
+
+    def test_a_real_intron_or_a_shift_by_one_base_is_left(self):
+        part = lambda n, a, b, s="+": {"contig": "c", "start": a, "end": b, "strand": s, "score": 1.0, "exon_number": n}  # noqa: E731
+        for parts, labels in (([part(1, 0, 100), part(2, 400, 500)], ["cis"]),  # an intron
+                              ([part(1, 0, 101), part(2, 100, 200)], ["cis"]),  # one base shared, not a codon
+                              ([part(1, 0, 103), part(2, 100, 200)], ["trans"])):
+            copy = {"parts": parts, "junctions": labels, "edits": [], "frameshifts": []}
+            self.assertEqual(bg.join_absent_introns(copy), 0)
+            self.assertEqual(len(copy["parts"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

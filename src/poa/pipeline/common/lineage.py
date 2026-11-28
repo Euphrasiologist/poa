@@ -205,6 +205,21 @@ def reference(lineage: str) -> str:
     return BORROWS.get(lineage, lineage)
 
 
+# Genes whose stop a lineage makes by a C-to-U edit on the codon right
+# after the protein, though a literal stop follows it (orfedit >= 0.2.2,
+# --edited-stop): fern plastid psbJ, whose CGA the RNA reads as UGA in all
+# five fern genera held out. Everywhere else such a codon is the last
+# residue: across held-out angiosperm, clubmoss and horsetail plastid genes
+# the RNA kept it in all 229 genes with reads over it, and in 45 other fern
+# genes.
+EDITED_STOP_GENES = {"fern": ("psbJ",)}
+
+
+def edited_stop_genes(lineage: str) -> tuple[str, ...]:
+    """The genes `lineage` ends at an edit-made stop (EDITED_STOP_GENES)."""
+    return EDITED_STOP_GENES.get(lineage, ())
+
+
 def stop_edit_penalty(lineage: str) -> float | None:
     """Cost of a stop read-through for `lineage`, or None if it has none."""
     return STOP_EDIT_PENALTY.get(lineage)

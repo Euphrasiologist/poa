@@ -120,6 +120,11 @@ Corrections claim the loci they were computed on:
    duplicated (Daucus ccmFc and nad4 on a second contig). Before this the
    second copy stayed `raw`, with exon ends a few to 30 bp off, and which
    copy was which depended on where the contig started.
+   A gene that has lost an intron the template has (liverwort mito atp1,
+   rps10) gets one CDS where the template has two exons, and
+   `introns_absent=2-3` on the gene: transsplice fills both slots from the
+   one exon, end to end or sharing a codon, and two CDS rows would translate
+   a shared codon twice.
 2. **`editing`** - on the single-exon copy holding the hit it corrected.
    An ORF search over one exon of a cis-spliced gene can't correct that
    gene's boundaries, so multi-exon copies stay raw (716 cases).

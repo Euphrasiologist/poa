@@ -120,6 +120,16 @@ frameshift within 5 profile columns of it in the same gene
 orfedit only keeps a frame change with 10 well-aligned profile columns on
 each side; `--frameshift-penalty inf` turns them off.
 
+The `protein` column of `edited_gene_calls.tsv` is the gene aligned to its
+profile, one character per profile column (`-` for a column the gene
+lacks), not the translation of the whole CDS. Where the gene starts
+upstream of the profile's first column (atp6's presequence, from its
+frame's first ATG) or runs on past its last (the stop search), the CDS -
+`corrected_start`..`corrected_end`, and the GFF - has codons the column
+does not: 52 of 259 single-exon genes in three test samples, by 1 to 152
+codons, nearly all atp6, sdh4, rpl22 and infA. Translate the CDS for the
+protein.
+
 **`changed` means "editing was invoked" (`n_edits > 0`), not "coordinates
 moved at all".** Coordinate-equality was tried first and dropped: a
 profile-alignment boundary almost never lands on the exact same bp as an

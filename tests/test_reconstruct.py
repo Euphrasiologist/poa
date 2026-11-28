@@ -91,3 +91,62 @@ class JunctionPriors(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TruncatedForms(unittest.TestCase):
+    """reconstruct.truncated_forms: eudicot mito rpl2, read past its stop
+    through a frame change, taken in one reading frame when that gene is
+    complete with a short exon 2."""
+
+    @staticmethod
+    def tables(rows_by_name):
+        cols = {
+            "reconstructed_genes": ["species", "organelle", "gene", "complete", "protein"],
+            "reconstructed_exons": ["species", "organelle", "gene", "slot", "contig", "start", "end", "strand"],
+            "reconstructed_junctions": ["species", "organelle", "gene", "from_slot", "to_slot", "kind"],
+            "reconstructed_edits": ["species", "organelle", "gene", "slot", "genomic_pos"],
+            "reconstructed_frameshifts": ["species", "organelle", "gene", "slot", "start", "end", "n_bases"],
+        }
+        return {n: pd.DataFrame(rows_by_name.get(n, []), columns=c, dtype=str) for n, c in cols.items()}
+
+    def setUp(self):
+        gene = lambda sp, g="rpl2", o="mito": dict(species=sp, organelle=o, gene=g, complete="true", protein="M" * 390)  # noqa: E731
+        exon = lambda sp, slot, a, b, g="rpl2": dict(species=sp, organelle="mito", gene=g, slot=str(slot), contig="c", start=str(a), end=str(b), strand="+")  # noqa: E731
+        self.first = self.tables({
+            "reconstructed_genes": [gene("eudicot"), gene("long_in_frame"), gene("monocot"), gene("eudicot", "nad7")],
+            "reconstructed_exons": [exon("eudicot", 1, 0, 900), exon("eudicot", 2, 1900, 2202), exon("long_in_frame", 2, 1900, 2500),
+                                    exon("monocot", 2, 1900, 2600), exon("eudicot", 2, 5000, 5300, "nad7")],
+            "reconstructed_frameshifts": [dict(species="eudicot", organelle="mito", gene="rpl2", slot="2", start="2100", end="2101", n_bases="1"),
+                                          dict(species="long_in_frame", organelle="mito", gene="rpl2", slot="2", start="2100", end="2101", n_bases="1"),
+                                          dict(species="eudicot", organelle="mito", gene="nad7", slot="2", start="5100", end="5101", n_bases="1")],
+        })
+        self.calls = []
+
+        def run_batch(key, rows, tag, in_frame=False):
+            self.calls.append((sorted({r["species"] for r in rows}), in_frame))
+            return self.tables({
+                "reconstructed_genes": [dict(gene("eudicot"), protein="M" * 336), dict(gene("long_in_frame"), protein="M" * 480)],
+                "reconstructed_exons": [exon("eudicot", 1, 0, 900), exon("eudicot", 2, 1900, 2032), exon("long_in_frame", 2, 1900, 2335)],
+            })
+
+        self.run_batch = run_batch
+        manifest = lambda sp, g="rpl2": dict(species=sp, organelle="mito", gene=g)  # noqa: E731
+        self.order = [((None, None, None, None, False), [manifest("eudicot"), manifest("long_in_frame"), manifest("monocot"), manifest("eudicot", "nad7")])]
+
+    def test_the_short_form_replaces_the_frame_change(self):
+        n = rc.truncated_forms(self.first, self.order, self.run_batch)
+        self.assertEqual(n, 1)
+        # only the genes with a frame change in rpl2 exon 2 are run again, in one frame
+        self.assertEqual(self.calls, [(["eudicot", "long_in_frame"], True)])
+        g = self.first["reconstructed_genes"].set_index(["species", "gene"])
+        self.assertEqual(len(g.loc[("eudicot", "rpl2"), "protein"]), 336)
+        self.assertEqual(len(g.loc[("long_in_frame", "rpl2"), "protein"]), 390)  # exon 2 435 bp in frame: kept
+        e = self.first["reconstructed_exons"]
+        self.assertEqual(e[(e.species == "eudicot") & (e.gene == "rpl2") & (e.slot == "2")].end.tolist(), ["2032"])
+        f = self.first["reconstructed_frameshifts"]
+        self.assertEqual(sorted(zip(f.species, f.gene)), [("eudicot", "nad7"), ("long_in_frame", "rpl2")])
+
+    def test_nothing_to_do_without_a_frame_change_there(self):
+        self.first["reconstructed_frameshifts"] = self.first["reconstructed_frameshifts"].iloc[2:]
+        self.assertEqual(rc.truncated_forms(self.first, self.order, self.run_batch), 0)
+        self.assertEqual(self.calls, [])

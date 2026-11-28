@@ -622,6 +622,8 @@ def copy_attrs(copy: dict) -> dict:
         "partial": "true" if copy.get("partial") else None,
         # a reconstruction written again on an exact repeat copy (repeat_copies)
         "repeat_of": copy.get("repeat_of"),
+        # template introns this species lacks (join_absent_introns)
+        "introns_absent": copy.get("introns_absent"),
         # the other organelle's DNA (common.organelle_origin): plastid_derived
         # on a mito gene, mito_derived on a plastid one
         **({copy["derived"]: "true"} if copy.get("derived") else {}),
@@ -971,6 +973,39 @@ def overlaps(a_contig, a_start, a_end, b_contig, b_start, b_end) -> bool:
     return a_contig == b_contig and a_start < b_end and b_start < a_end
 
 
+def join_absent_introns(copy: dict) -> int:
+    """A reconstruction's consecutive exons that abut, or overlap by whole
+    codons, on one contig and strand, joined `cis`, are one exon: the
+    template's intron between them is absent in this species, and
+    transsplice fills both slots from it, end to end or sharing a codon
+    (liverwort mito atp1 exons 2-3 in 34 DToL assemblies, rps10 in 11,
+    plastid atpF in 1). Two CDS rows sharing a codon would translate it
+    twice, and two that abut say there is an intron there; they become one
+    (in place), its edits and frameshifts with it, and the gene says
+    `introns_absent=2-3`. Returns how many pairs were joined."""
+    parts = sorted(copy["parts"], key=lambda p: p["exon_number"])
+    labels = list(copy.get("junctions") or [])
+    if len(labels) != len(parts) - 1:
+        return 0
+    out, kept, alias, absent = [dict(parts[0])], [], {}, []
+    for k in range(1, len(parts)):
+        a, b = out[-1], parts[k]
+        shared = min(a["end"], b["end"]) - max(a["start"], b["start"])
+        if a["contig"] == b["contig"] and a["strand"] == b["strand"] and shared >= 0 and shared % 3 == 0 and labels[k - 1] == "cis":
+            out[-1] = {**a, "start": min(a["start"], b["start"]), "end": max(a["end"], b["end"]), "score": a["score"] + b["score"]}
+            alias[b["exon_number"]] = a["exon_number"]
+            absent.append(f"{parts[k - 1]['exon_number']}-{b['exon_number']}")
+        else:
+            out.append(dict(b))
+            kept.append(labels[k - 1])
+    if not absent:
+        return 0
+    moved = lambda r: {**r, "slot": alias.get(int(r["slot"]), r["slot"])} if pd.notna(r.get("slot")) else r  # noqa: E731
+    copy.update(parts=out, junctions=kept, edits=[moved(e) for e in copy["edits"]], frameshifts=[moved(f) for f in copy["frameshifts"]])
+    copy["introns_absent"] = ",".join(absent)
+    return len(absent)
+
+
 COMPLEMENT = str.maketrans("ACGTN", "TGCAN")
 
 
@@ -1290,6 +1325,8 @@ def build_species_gff(
             if is_rna:
                 emit_rna_gene(lines, gene, suffix, c["loci"], "tRNA" if gene.startswith("trn") else "rRNA", c)
                 continue
+            if c.get("tier") == "reconstructed":
+                stats["reconstruction_introns_absent"] += join_absent_introns(c)
             if "tier" in c:
                 emit_protein_coding_gene(
                     lines,

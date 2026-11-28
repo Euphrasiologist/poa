@@ -2,6 +2,59 @@
 
 ## Unreleased
 
+- A spliced gene that has lost an intron is written with one CDS where
+  the template has two exons. transsplice fills both slots from the one
+  exon, end to end or sharing a codon (liverwort mito atp1 exons 2-3 in 34
+  DToL assemblies, rps10 in 11, plastid atpF in 1), and the GFF had two CDS
+  rows there: a shared codon was translated twice by anything joining
+  them, and rows end to end said there was an intron. Such exons are now
+  one CDS, with `introns_absent=2-3` on the gene; a liverwort atp1 with
+  none of its introns is one 513-residue CDS. The proteins in the tables
+  were already right.
+- Fern and clubmoss plastid genes no longer run past their own stop.
+  Held out by genus on 11 ferns, 49 plastid genes were called past a stop
+  the RNA does not edit; now 4.
+  - A profile whose references go on past a species' end had the gene's
+    stop read through, as Gln by the U-to-C edit ferns make at stops or as
+    a stop inside the gene, and the gene ran 2 to 35 codons to the next
+    stop. Of the stop edits 0-30 columns from a plastid profile's end, none
+    was in the RNA (34, all in such genes); from 30 columns on the RNA
+    edits them (10 of 11 at 30-40), and in mitochondrial genes 15 of 18
+    in the last 10. So for a lineage whose stops are read through, no
+    plastid stop is read through in a profile's last 30 columns
+    (`scan.PLASTID_STOP_EDIT_END_MARGIN`; orfedit 0.2.2
+    `--stop-edit-end-margin`, and transsplice 0.3.4 for the last exon of a
+    spliced gene). Plastid and mitochondrial genes run apart where needed.
+  - Fern psbJ ends on CGA read as UGA, a stop made by a C-to-U edit, in all
+    five genera, where the usual rule took it as the last Arg before a
+    literal stop. Everywhere else that rule holds: the RNA kept such a
+    codon in all 206 angiosperm, 23 clubmoss and horsetail and 45 other
+    fern plastid genes. Fern psbJ now ends there
+    (`lineage.EDITED_STOP_GENES`, orfedit 0.2.2 `--edited-stop`).
+  - Fern RNA edits found / calls right are unchanged (81% / 81%
+    single-exon, 77% / 84% spliced); calls right 3,836 to 3,841, of 4,732
+    to 4,688. Clubmoss 5 to 2; horsetail and all mitochondrial genes are
+    unchanged. 11 genes that now end at their own stop count as aligned
+    below 99%, being shorter than their references. Left: ndhK in one
+    genus (read through 30 columns from the end, among edits the RNA
+    makes), and rpl20, rpl14 and psbZ in one genus each, ended by
+    edit-made stops no rule tells apart. With an older orfedit or
+    transsplice poa warns and reads stops as before.
+- Mitochondrial rpl2's short form. In eudicots rpl2 ends about 40 codons
+  into exon 2 (RefSeq Arabidopsis 349 residues, Nicotiana 331, Vitis 334;
+  exon 2 66-133 bp), the rest of the protein encoded in the nucleus. The
+  template is the long form of monocots and early-diverging angiosperms
+  (about 550), so transsplice read a eudicot exon 2 on past its stop into
+  the remnant of the old 3' end through a frame change: 123 of 714 native
+  mito rpl2 on the dataset carried a frameshift call, and 24 of 26
+  Brassicaceae (390 residues, exon 2 302 bp). A rpl2 with a frame change in
+  exon 2 is now reconstructed again in one reading frame, reading no stop
+  through, and taken when that gene is complete with exon 2 at most 200
+  bp (`reconstruct.TRUNCATED_FORMS`). On the dataset that is 58 of 110, all
+  eudicots (Brassicaceae, Lamiales, Solanum, Impatiens, Salix...), exon 2
+  54-171 bp and 183-347 residues; Brassicaceae now 336 residues and exon 2
+  132 bp. The other 52 (fragments, or a long exon 2 in one frame) keep
+  their frame change, and no other gene changes.
 - Both inverted-repeat copies of a spliced plastid gene get the corrected
   model. transsplice reconstructs one gene per name, and the second copy
   of ndhB and rpl2, and rps12's second set of exons 2-3, stayed `raw`, with

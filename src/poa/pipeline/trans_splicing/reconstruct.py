@@ -55,7 +55,7 @@ from poa.pipeline.common import lineage as lin
 from poa.pipeline.common import species_discovery as sd
 from poa.pipeline.common.errors import StageError
 from poa.pipeline.common.tools import cargo_tool
-from poa.pipeline.editing.scan import DEFAULT_INTERNAL_STOP_PENALTY, add_recurrence, supports_option
+from poa.pipeline.editing.scan import DEFAULT_INTERNAL_STOP_PENALTY, PLASTID_STOP_EDIT_END_MARGIN, add_recurrence, supports_option
 from poa.pipeline.trans_splicing.reference_genes import (
     GENES,
     LINEAGE_MITOGENOMES,
@@ -92,6 +92,22 @@ DEFAULT_FRAMESHIFT_PENALTY = 20.0
 DEFAULT_TRANS_JUNCTION_PENALTY = 60.0
 # (near_end: transsplice >= 0.3.3; always false here, since poa gives it no
 # end margin - see scan.DEFAULT_END_MARGIN)
+# Mitochondrial rpl2 has two forms in angiosperms. In monocots and the
+# early-diverging angiosperms it is about 550 residues (RefSeq Oryza 502,
+# Liriodendron 554, Nymphaea 550); in eudicots it ends about 40 codons into
+# exon 2 (Arabidopsis 349, Nicotiana 331, Vitis 334; exon 2 66-133 bp), the
+# rest of the protein encoded in the nucleus. The template is the long form,
+# so in a eudicot transsplice read exon 2 on past its stop into the remnant
+# of the old 3' end, through a frame change: on the DToL dataset 123 of 714
+# native mito rpl2 carried a frameshift call, Brassicaceae 24 of 26 (protein
+# 390 residues against RefSeq's 349, exon 2 302 bp against 133). A gene
+# here with a frame change in that exon is reconstructed again in one
+# reading frame, reading no stop through, and that gene is taken when it is
+# complete and the exon no longer than the truncated form's: 58 of the 110
+# such rpl2 on the dataset, all eudicots (exon 2 54-171 bp, protein 183-347
+# residues). The rest (incomplete in one frame, or a longer exon 2) keep
+# their frame change.
+TRUNCATED_FORMS = {("mito", "rpl2"): (2, 200)}  # (organelle, gene) -> (its exon, the most bp the short form gives it)
 FRAMESHIFT_COLUMNS = [
     "species", "organelle", "gene", "slot", "contig", "start", "end", "n_bases", "profile_column", "window_start", "window_end",
     "near_end",
@@ -214,6 +230,45 @@ def write_manifest(rows: list[dict], path: Path) -> None:
             fh.write("\t".join(str(r[c]) for c in cols) + "\n")
 
 
+def truncated_forms(tables: dict[str, pd.DataFrame], order: list, run_batch) -> int:
+    """TRUNCATED_FORMS: genes with a frame change in the exon that their
+    short form ends in, reconstructed again in one reading frame; where that
+    gene is complete and the exon no longer than the short form's, it
+    replaces the first gene in `tables` (in place). Returns how many did."""
+    shifts = tables["reconstructed_frameshifts"]
+    candidates = {
+        (r.species, r.organelle, r.gene)
+        for r in shifts.itertuples()
+        if (r.organelle, r.gene) in TRUNCATED_FORMS and str(r.slot) == str(TRUNCATED_FORMS[(r.organelle, r.gene)][0])
+    }
+    if not candidates:
+        return 0
+    again: dict[str, list[pd.DataFrame]] = {name: [] for name in OUT_NAMES}
+    for n, (key, group_rows) in enumerate(order):
+        sub = [r for r in group_rows if (r["species"], r["organelle"], r["gene"]) in candidates]
+        if sub:
+            out = run_batch(key, sub, f".in_frame{n}", in_frame=True)
+            for name in OUT_NAMES:
+                again[name].append(out[name])
+    redo = {name: pd.concat(again[name], ignore_index=True) for name in OUT_NAMES}
+    exons = redo["reconstructed_exons"]
+    taken = set()
+    for r in redo["reconstructed_genes"].itertuples():
+        slot, max_bp = TRUNCATED_FORMS[(r.organelle, r.gene)]
+        ex = exons[(exons.species == r.species) & (exons.organelle == r.organelle) & (exons.gene == r.gene) & (exons.slot == str(slot))]
+        if str(r.complete).lower() == "true" and len(ex) == 1 and int(ex.iloc[0].end) - int(ex.iloc[0].start) <= max_bp:
+            taken.add((r.species, r.organelle, r.gene))
+    for name in OUT_NAMES:
+        t, add = tables[name], redo[name]
+        on = lambda df: [k in taken for k in zip(df.species, df.organelle, df.gene)]  # noqa: E731
+        tables[name] = pd.concat([t[[not x for x in on(t)]], add[on(add)]], ignore_index=True)
+    log.info(
+        f"reconstruct: {len(taken)} of {len(candidates)} genes with a frame change in their short form's exon "
+        f"({', '.join(sorted({g for _, _, g in candidates}))}) taken in that form, in one reading frame"
+    )
+    return len(taken)
+
+
 def reconstruct(
     root: Path,
     *,
@@ -305,7 +360,12 @@ def reconstruct(
     # genes on its own templates, mito or plastid (moss).
     # And the editing-site costs, for the species editing found to edit
     # where the default references do (templates without sites ignore them).
-    groups: dict[tuple[float | None, float | None, int | None, float | None, bool], list[dict]] = {}
+    # And a plastid gene whose stops are read through reads none in its
+    # last exon's and whole profile's last columns
+    # (scan.PLASTID_STOP_EDIT_END_MARGIN; transsplice >= 0.3.4), so those
+    # are a batch apart too.
+    stop_margin_ok = supports_option(transsplice, "--stop-edit-end-margin")
+    groups: dict[tuple, list[dict]] = {}
     for row in rows:
         name = lineage_of.get(row["species"], default_lineage)
         own = row["organelle"] == "mito" and template_lineage(name) == name
@@ -323,6 +383,11 @@ def reconstruct(
                 else None
             ),
             row["species"] in site_species and template_lineage(name) == lin.DEFAULT_LINEAGE,
+            (
+                PLASTID_STOP_EDIT_END_MARGIN
+                if lin.stop_edit_penalty(name) is not None and row["organelle"] == "pltd" and stop_margin_ok
+                else None
+            ),
         )
         groups.setdefault(key, []).append(row)
     if not can_slide and any(lin.junction_slide(lineage_of.get(r["species"], default_lineage)) for r in rows):
@@ -330,10 +395,13 @@ def reconstruct(
     for i, option in enumerate(("--stop-edit-penalty", "--reverse-edit-penalty")):
         if any(key[i] is not None for key in groups) and not supports_option(transsplice, option):
             raise StageError(f"the fern lineage needs a transsplice with {option}; {transsplice} has none")
-    parts: dict[str, list[pd.DataFrame]] = {name: [] for name in OUT_NAMES}
     order = sorted(groups.items(), key=lambda g: tuple((v is not None, v or 0) for v in g[0]))
-    for n, ((stop, reverse, slide, edit, sites), group_rows) in enumerate(order):
-        tag = "" if len(groups) == 1 else f".{n}"
+
+    def run_batch(key: tuple, group_rows: list[dict], tag: str, in_frame: bool = False) -> dict[str, pd.DataFrame]:
+        """transsplice scan-batch over `group_rows` with the options of
+        group `key`; `in_frame`: no frame change and no stop read through
+        (TRUNCATED_FORMS). The output tables, as strings."""
+        stop, reverse, slide, edit, sites, stop_margin = key
         manifest_path = work_dir / f"manifest{tag}.tsv"
         write_manifest(group_rows, manifest_path)
         log.info(
@@ -343,6 +411,8 @@ def reconstruct(
             + (f" (junction slide {slide})" if slide is not None else "")
             + (f" (C-to-U edits at {edit})" if edit is not None else "")
             + (f" (editing sites: {known_edit_penalty} at a known column, {novel_edit_penalty} elsewhere)" if sites else "")
+            + (f" (no stop read through in the last {stop_margin} columns)" if stop_margin else "")
+            + (" (in one reading frame)" if in_frame else "")
         )
         outs = {name: work_dir / f"{name}.new{tag}.tsv" for name in OUT_NAMES}
         cmd = [
@@ -367,7 +437,7 @@ def reconstruct(
             "--exon-flank",
             str(exon_flank),
         ]
-        if math.isfinite(frameshift_penalty):
+        if math.isfinite(frameshift_penalty) and not in_frame:
             cmd += [
                 "--frameshift-penalty",
                 str(frameshift_penalty),
@@ -375,9 +445,12 @@ def reconstruct(
                 str(outs["reconstructed_frameshifts"]),
             ]
         else:
+            cmd += ["--frameshift-penalty", "inf"]
             pd.DataFrame(columns=FRAMESHIFT_COLUMNS).to_csv(outs["reconstructed_frameshifts"], sep="\t", index=False)
         if stop is not None:
             cmd += ["--stop-edit-penalty", str(stop)]
+        if stop_margin:
+            cmd += ["--stop-edit-end-margin", str(stop_margin)]
         if reverse is not None:
             cmd += ["--reverse-edit-penalty", str(reverse)]
         if slide is not None:
@@ -386,17 +459,25 @@ def reconstruct(
             cmd += ["--edit-penalty", str(edit)]
         if sites:
             cmd += ["--known-edit-penalty", str(known_edit_penalty), "--novel-edit-penalty", str(novel_edit_penalty)]
-        cmd += ["--internal-stop-penalty", str(DEFAULT_INTERNAL_STOP_PENALTY)]
+        if not in_frame:  # (transsplice's default, inf: no stop read through)
+            cmd += ["--internal-stop-penalty", str(DEFAULT_INTERNAL_STOP_PENALTY)]
         if trans_junction_penalty > 0:
             cmd += ["--trans-junction-penalty", str(trans_junction_penalty)]
         proc = subprocess.run(cmd)
         if proc.returncode != 0:
             raise StageError(f"transsplice scan-batch failed (exit {proc.returncode})")
+        return {name: pd.read_csv(outs[name], sep="\t", dtype=str) for name in OUT_NAMES}
+
+    parts: dict[str, list[pd.DataFrame]] = {name: [] for name in OUT_NAMES}
+    for n, (key, group_rows) in enumerate(order):
+        out = run_batch(key, group_rows, "" if len(groups) == 1 else f".{n}")
         for name in OUT_NAMES:
-            parts[name].append(pd.read_csv(outs[name], sep="\t", dtype=str))
-    if len(groups) > 1:
+            parts[name].append(out[name])
+    tables_new = {name: pd.concat(parts[name], ignore_index=True) for name in OUT_NAMES}
+    taken = truncated_forms(tables_new, order, run_batch)
+    if len(groups) > 1 or taken:
         for name in OUT_NAMES:
-            pd.concat(parts[name], ignore_index=True).to_csv(work_outs[name], sep="\t", index=False)
+            tables_new[name].to_csv(work_outs[name], sep="\t", index=False)
 
     shifts = pd.read_csv(work_outs["reconstructed_frameshifts"], sep="\t")
     lineages = {sp: lineage_of.get(sp, default_lineage) for sp in shifts["species"].unique()}
