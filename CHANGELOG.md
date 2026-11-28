@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.3.4
+
+Gene ends and copies: both inverted-repeat copies of a spliced plastid
+gene get the corrected model; eudicot mitochondrial rpl2 is reconstructed
+in its short form; fern and clubmoss plastid genes no longer run past
+their own stop (held out, 49 genes to 4), and fern psbJ ends at its
+edit-made stop; a gene that lost an intron is one CDS in the GFF. Unit
+tests run on GitHub Actions, and `CITATION.cff` says how to cite poa.
+Needs orfedit 0.2.2 and transsplice 0.3.4 (`environment.yml`,
+`install.sh`); with older ones poa warns and handles fern stops as before.
 
 - A spliced gene that has lost an intron is written with one CDS where
   the template has two exons. transsplice fills both slots from the one

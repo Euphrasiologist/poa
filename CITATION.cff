@@ -9,7 +9,7 @@ type: software
 authors:
   - family-names: Brown
     given-names: Max
-version: 0.3.3
+version: 0.3.4
 date-released: 2026-11-28
 repository-code: "https://github.com/Euphrasiologist/poa"
 license:
