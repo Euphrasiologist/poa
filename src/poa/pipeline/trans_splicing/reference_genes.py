@@ -53,13 +53,19 @@ def mito_spliced(lineage: str | None = None) -> list[str]:
 
 
 # plastid genes with introns (rps12: exon 1 trans-spliced to exons 2-3).
-# Not petB, petD, rpl16: their first exons are 2-3 codons, too short to
-# template or find, and editing corrects their main exon as a single-exon
-# gene.
 # One template set for every land plant: plastid introns are far more
 # stable than mito ones; a species lacking one (grass clpP/rpoC1, Pinus
 # ndh genes) just doesn't fill a slot.
-PLASTID_SPLICED = ["atpF", "clpP", "ndhA", "ndhB", "rpl2", "rpoC1", "rps12", "rps16", "ycf3"]
+# petB, petD and rpl16 begin with an exon of 2-3 codons (6-9 bp). They were
+# corrected as single-exon genes until transsplice searched short exon
+# slots; as such their first exon was never in the model (on 53 RefSeq
+# plastomes outside poa's references, none of the 141 annotated placed;
+# 121 with these templates and transsplice 0.3.5's intron bounds). Where a reconstruction is not complete the single-exon
+# correction is still written (gff_export), and a lineage with plastid
+# templates of its own uses these only where it has them itself
+# (reconstruct.build_manifest), its own editing profiles otherwise.
+PLASTID_SHORT_FIRST_EXON = ["petB", "petD", "rpl16"]
+PLASTID_SPLICED = ["atpF", "clpP", "ndhA", "ndhB", "rpl2", "rpoC1", "rps12", "rps16", "ycf3", *PLASTID_SHORT_FIRST_EXON]
 PLASTID_SYNONYMS = {"clpp1": "clpP", "pafi": "ycf3", "ycf3": "ycf3"}
 # RefSeq plastomes across land plants: eudicots, monocots, magnoliids,
 # Amborella, a conifer, a fern, a moss and a liverwort

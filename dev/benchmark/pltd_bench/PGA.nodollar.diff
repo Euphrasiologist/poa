@@ -1,0 +1,4 @@
+45c45
+< my @a = (0..9,'$','%','a'..'z','A'..'Z','-','+','_');
+---
+> my @a = (0..9,'%','a'..'z','A'..'Z','-','+','_');  # no '$' (bench: the shell expanded it in BLAST commands)

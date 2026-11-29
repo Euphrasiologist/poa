@@ -1399,3 +1399,549 @@ RNA_Xerophyllum_tenax	rps16	rps16_1	2	2	5227	5438	-			Xerophyllum_tenax: RNA-seq
 RNA_Xerophyllum_tenax	ycf3	ycf3_1	1	3	44925	45048	-	cis		Xerophyllum_tenax: RNA-seq edited; sites not used
 RNA_Xerophyllum_tenax	ycf3	ycf3_1	2	3	43957	44186	-	cis		Xerophyllum_tenax: RNA-seq edited; sites not used
 RNA_Xerophyllum_tenax	ycf3	ycf3_1	3	3	43052	43210	-			Xerophyllum_tenax: RNA-seq edited; sites not used
+RNA_Acorus_calamus	petB	petB_1	1	2	74859	74864	+	cis		Acorus_calamus: RNA-seq edited; sites not used
+RNA_Acorus_calamus	petB	petB_1	2	2	75650	76291	+			Acorus_calamus: RNA-seq edited; sites not used
+RNA_Acorus_calamus	petD	petD_1	1	2	76482	76489	+	cis		Acorus_calamus: RNA-seq edited; sites not used
+RNA_Acorus_calamus	petD	petD_1	2	2	77216	77690	+			Acorus_calamus: RNA-seq edited; sites not used
+RNA_Acorus_calamus	rpl16	rpl16_1	1	2	82493	82501	-	cis		Acorus_calamus: RNA-seq edited; sites not used
+RNA_Acorus_calamus	rpl16	rpl16_1	2	2	81150	81548	-			Acorus_calamus: RNA-seq edited; sites not used
+RNA_Ailanthus_altissima	petB	petB_1	1	2	80373	80378	+	cis		Ailanthus_altissima: RNA-seq edited; sites not used
+RNA_Ailanthus_altissima	petB	petB_1	2	2	81203	81844	+			Ailanthus_altissima: RNA-seq edited; sites not used
+RNA_Ailanthus_altissima	petD	petD_1	1	2	82047	82054	+	cis		Ailanthus_altissima: RNA-seq edited; sites not used
+RNA_Ailanthus_altissima	petD	petD_1	2	2	82808	83282	+			Ailanthus_altissima: RNA-seq edited; sites not used
+RNA_Alliaria_petiolata	petB	petB_1	1	2	74289	74294	+	cis		Alliaria_petiolata: RNA-seq edited
+RNA_Alliaria_petiolata	petB	petB_1	2	2	75087	75728	+			Alliaria_petiolata: RNA-seq edited
+RNA_Alliaria_petiolata	petD	petD_1	1	2	75926	75933	+	cis		Alliaria_petiolata: RNA-seq edited
+RNA_Alliaria_petiolata	petD	petD_1	2	2	76654	77128	+			Alliaria_petiolata: RNA-seq edited
+RNA_Alliaria_petiolata	rpl16	rpl16_1	1	2	82102	82110	-	cis		Alliaria_petiolata: RNA-seq edited
+RNA_Alliaria_petiolata	rpl16	rpl16_1	2	2	80614	81012	-			Alliaria_petiolata: RNA-seq edited
+RNA_Anchusa_arvensis	petB	petB_1	1	2	73320	73325	+	cis		Anchusa_arvensis: RNA-seq edited; sites not used
+RNA_Anchusa_arvensis	petB	petB_1	2	2	74097	74738	+			Anchusa_arvensis: RNA-seq edited; sites not used
+RNA_Anchusa_arvensis	petD	petD_1	1	2	74934	74941	+	cis		Anchusa_arvensis: RNA-seq edited; sites not used
+RNA_Anchusa_arvensis	petD	petD_1	2	2	75690	76164	+			Anchusa_arvensis: RNA-seq edited; sites not used
+RNA_Anchusa_arvensis	rpl16	rpl16_1	1	2	81114	81122	-	cis		Anchusa_arvensis: RNA-seq edited; sites not used
+RNA_Anchusa_arvensis	rpl16	rpl16_1	2	2	79615	80013	-			Anchusa_arvensis: RNA-seq edited; sites not used
+RNA_Arabidopsis_thaliana	petB	petB_1	1	2	74911	74916	+	cis		Arabidopsis_thaliana: RNA-seq edited
+RNA_Arabidopsis_thaliana	petB	petB_1	2	2	75721	76362	+			Arabidopsis_thaliana: RNA-seq edited
+RNA_Arabidopsis_thaliana	petD	petD_1	1	2	76551	76558	+	cis		Arabidopsis_thaliana: RNA-seq edited
+RNA_Arabidopsis_thaliana	petD	petD_1	2	2	77269	77743	+			Arabidopsis_thaliana: RNA-seq edited
+RNA_Arabidopsis_thaliana	rpl16	rpl16_1	1	2	82715	82723	-	cis		Arabidopsis_thaliana: RNA-seq edited
+RNA_Arabidopsis_thaliana	rpl16	rpl16_1	2	2	81259	81657	-			Arabidopsis_thaliana: RNA-seq edited
+RNA_Asparagus_officinalis	petD	petD_1	1	2	77998	78005	+	cis		Asparagus_officinalis: RNA-seq edited; sites not used
+RNA_Asparagus_officinalis	petD	petD_1	2	2	78746	79220	+			Asparagus_officinalis: RNA-seq edited; sites not used
+RNA_Bellardia_viscosa	petB	petB_1	1	2	75651	75656	+	cis		Bellardia_viscosa: RNA-seq edited; sites not used
+RNA_Bellardia_viscosa	petB	petB_1	2	2	76373	77014	+			Bellardia_viscosa: RNA-seq edited; sites not used
+RNA_Bellardia_viscosa	rpl16	rpl16_1	1	2	83074	83082	-	cis		Bellardia_viscosa: RNA-seq edited; sites not used
+RNA_Bellardia_viscosa	rpl16	rpl16_1	2	2	81805	82203	-			Bellardia_viscosa: RNA-seq edited; sites not used
+RNA_Berberis_vulgaris	petB	petB_1	1	2	76367	76372	+	cis		Berberis_vulgaris: RNA-seq edited; sites not used
+RNA_Berberis_vulgaris	petB	petB_1	2	2	77149	77790	+			Berberis_vulgaris: RNA-seq edited; sites not used
+RNA_Berberis_vulgaris	petD	petD_1	1	2	77988	77995	+	cis		Berberis_vulgaris: RNA-seq edited; sites not used
+RNA_Berberis_vulgaris	petD	petD_1	2	2	78679	79153	+			Berberis_vulgaris: RNA-seq edited; sites not used
+RNA_Berberis_vulgaris	rpl16	rpl16_1	1	2	83847	83855	-	cis		Berberis_vulgaris: RNA-seq edited; sites not used
+RNA_Berberis_vulgaris	rpl16	rpl16_1	2	2	82622	83020	-			Berberis_vulgaris: RNA-seq edited; sites not used
+RNA_Betula_pendula	petB	petB_1	1	2	80036	80041	+	cis		Betula_pendula: RNA-seq edited; sites not used
+RNA_Betula_pendula	petB	petB_1	2	2	80862	81503	+			Betula_pendula: RNA-seq edited; sites not used
+RNA_Betula_pendula	petD	petD_1	1	2	81717	81724	+	cis		Betula_pendula: RNA-seq edited; sites not used
+RNA_Betula_pendula	petD	petD_1	2	2	82339	82813	+			Betula_pendula: RNA-seq edited; sites not used
+RNA_Brassica_nigra	petB	petB_1	1	2	74418	74423	+	cis		Brassica_nigra: RNA-seq edited
+RNA_Brassica_nigra	petB	petB_1	2	2	75218	75859	+			Brassica_nigra: RNA-seq edited
+RNA_Brassica_nigra	petD	petD_1	1	2	76074	76081	+	cis		Brassica_nigra: RNA-seq edited
+RNA_Brassica_nigra	petD	petD_1	2	2	76806	77280	+			Brassica_nigra: RNA-seq edited
+RNA_Bryonia_dioica	rpl16	rpl16_1	1	2	84700	84708	-	cis		Bryonia_dioica: RNA-seq edited; sites not used
+RNA_Bryonia_dioica	rpl16	rpl16_1	2	2	83228	83626	-			Bryonia_dioica: RNA-seq edited; sites not used
+RNA_Buxus_sempervirens	petB	petB_1	1	2	78324	78329	+	cis		Buxus_sempervirens: RNA-seq edited
+RNA_Buxus_sempervirens	petB	petB_1	2	2	79128	79769	+			Buxus_sempervirens: RNA-seq edited
+RNA_Buxus_sempervirens	petD	petD_1	1	2	79963	79970	+	cis		Buxus_sempervirens: RNA-seq edited
+RNA_Buxus_sempervirens	petD	petD_1	2	2	80697	81171	+			Buxus_sempervirens: RNA-seq edited
+RNA_Buxus_sempervirens	rpl16	rpl16_1	1	2	85995	86003	-	cis		Buxus_sempervirens: RNA-seq edited
+RNA_Buxus_sempervirens	rpl16	rpl16_1	2	2	84570	84968	-			Buxus_sempervirens: RNA-seq edited
+RNA_Carex_elata	petB	petB_1	1	2	75972	75977	-	cis		Carex_elata: RNA-seq edited
+RNA_Carex_elata	petB	petB_1	2	2	74510	75151	-			Carex_elata: RNA-seq edited
+RNA_Carex_elata	petD	petD_1	1	2	74319	74326	-	cis		Carex_elata: RNA-seq edited
+RNA_Carex_elata	petD	petD_1	2	2	73046	73520	-			Carex_elata: RNA-seq edited
+RNA_Carex_elata	rpl16	rpl16_1	1	2	115507	115515	-	cis		Carex_elata: RNA-seq edited
+RNA_Carex_elata	rpl16	rpl16_1	2	2	114258	114656	-			Carex_elata: RNA-seq edited
+RNA_Centaurium_intermedium	petB	petB_1	1	2	76943	76948	+	cis		Centaurium_intermedium: RNA-seq edited; sites not used
+RNA_Centaurium_intermedium	petB	petB_1	2	2	77681	78322	+			Centaurium_intermedium: RNA-seq edited; sites not used
+RNA_Centaurium_intermedium	petD	petD_1	1	2	78541	78548	+	cis		Centaurium_intermedium: RNA-seq edited; sites not used
+RNA_Centaurium_intermedium	petD	petD_1	2	2	79283	79757	+			Centaurium_intermedium: RNA-seq edited; sites not used
+RNA_Centaurium_intermedium	rpl16	rpl16_1	1	2	84366	84374	-	cis		Centaurium_intermedium: RNA-seq edited; sites not used
+RNA_Centaurium_intermedium	rpl16	rpl16_1	2	2	83192	83590	-			Centaurium_intermedium: RNA-seq edited; sites not used
+RNA_Chelidonium_majus	petB	petB_1	1	2	78926	78931	+	cis		Chelidonium_majus: RNA-seq edited; sites not used
+RNA_Chelidonium_majus	petB	petB_1	2	2	79735	80376	+			Chelidonium_majus: RNA-seq edited; sites not used
+RNA_Chelidonium_majus	petD	petD_1	1	2	80577	80584	+	cis		Chelidonium_majus: RNA-seq edited; sites not used
+RNA_Chelidonium_majus	petD	petD_1	2	2	81316	81790	+			Chelidonium_majus: RNA-seq edited; sites not used
+RNA_Chelidonium_majus	rpl16	rpl16_1	1	2	86709	86717	-	cis		Chelidonium_majus: RNA-seq edited; sites not used
+RNA_Chelidonium_majus	rpl16	rpl16_1	2	2	85311	85709	-			Chelidonium_majus: RNA-seq edited; sites not used
+RNA_Claytonia_sibirica	petB	petB_1	1	2	75472	75477	+	cis		Claytonia_sibirica: RNA-seq edited
+RNA_Claytonia_sibirica	petB	petB_1	2	2	76267	76908	+			Claytonia_sibirica: RNA-seq edited
+RNA_Claytonia_sibirica	petD	petD_1	1	2	77124	77131	+	cis		Claytonia_sibirica: RNA-seq edited
+RNA_Claytonia_sibirica	petD	petD_1	2	2	77890	78364	+			Claytonia_sibirica: RNA-seq edited
+RNA_Claytonia_sibirica	rpl16	rpl16_1	1	2	83220	83228	-	cis		Claytonia_sibirica: RNA-seq edited
+RNA_Claytonia_sibirica	rpl16	rpl16_1	2	2	81763	82170	-			Claytonia_sibirica: RNA-seq edited
+RNA_Convolvulus_arvensis	petB	petB_1	1	2	78676	78681	+	cis		Convolvulus_arvensis: RNA-seq edited; sites not used
+RNA_Convolvulus_arvensis	petB	petB_1	2	2	79435	80076	+			Convolvulus_arvensis: RNA-seq edited; sites not used
+RNA_Convolvulus_arvensis	petD	petD_1	1	2	80176	80183	+	cis		Convolvulus_arvensis: RNA-seq edited; sites not used
+RNA_Convolvulus_arvensis	petD	petD_1	2	2	80996	81470	+			Convolvulus_arvensis: RNA-seq edited; sites not used
+RNA_Convolvulus_arvensis	rpl16	rpl16_1	1	2	86392	86400	-	cis		Convolvulus_arvensis: RNA-seq edited; sites not used
+RNA_Convolvulus_arvensis	rpl16	rpl16_1	2	2	84906	85328	-			Convolvulus_arvensis: RNA-seq edited; sites not used
+RNA_Cornus_suecica	petB	petB_1	1	2	77327	77332	+	cis		Cornus_suecica: RNA-seq edited; sites not used
+RNA_Cornus_suecica	petB	petB_1	2	2	78036	78677	+			Cornus_suecica: RNA-seq edited; sites not used
+RNA_Cornus_suecica	petD	petD_1	1	2	78871	78878	+	cis		Cornus_suecica: RNA-seq edited; sites not used
+RNA_Cornus_suecica	petD	petD_1	2	2	79624	80098	+			Cornus_suecica: RNA-seq edited; sites not used
+RNA_Cornus_suecica	rpl16	rpl16_1	1	2	84966	84974	-	cis		Cornus_suecica: RNA-seq edited; sites not used
+RNA_Cornus_suecica	rpl16	rpl16_1	2	2	83558	83956	-			Cornus_suecica: RNA-seq edited; sites not used
+RNA_Cruciata_laevipes	petB	petB_1	1	2	75433	75438	+	cis		Cruciata_laevipes: RNA-seq edited; sites not used
+RNA_Cruciata_laevipes	petB	petB_1	2	2	76205	76846	+			Cruciata_laevipes: RNA-seq edited; sites not used
+RNA_Cruciata_laevipes	petD	petD_1	1	2	77029	77036	+	cis		Cruciata_laevipes: RNA-seq edited; sites not used
+RNA_Cruciata_laevipes	petD	petD_1	2	2	77663	78137	+			Cruciata_laevipes: RNA-seq edited; sites not used
+RNA_Cruciata_laevipes	rpl16	rpl16_1	1	2	83054	83062	-	cis		Cruciata_laevipes: RNA-seq edited; sites not used
+RNA_Cruciata_laevipes	rpl16	rpl16_1	2	2	81642	82052	-			Cruciata_laevipes: RNA-seq edited; sites not used
+RNA_Daucus_carota	petD	petD_1	1	2	77851	77858	+	cis		Daucus_carota: RNA-seq edited; sites not used
+RNA_Daucus_carota	petD	petD_1	2	2	78632	79106	+			Daucus_carota: RNA-seq edited; sites not used
+RNA_Daucus_carota	rpl16	rpl16_1	1	2	83889	83897	-	cis		Daucus_carota: RNA-seq edited; sites not used
+RNA_Daucus_carota	rpl16	rpl16_1	2	2	82567	82965	-			Daucus_carota: RNA-seq edited; sites not used
+RNA_Diapensia_lapponica	petB	petB_1	1	2	77987	77992	+	cis		Diapensia_lapponica: RNA-seq edited
+RNA_Diapensia_lapponica	petB	petB_1	2	2	78713	79354	+			Diapensia_lapponica: RNA-seq edited
+RNA_Diapensia_lapponica	petD	petD_1	1	2	79548	79555	+	cis		Diapensia_lapponica: RNA-seq edited
+RNA_Diapensia_lapponica	petD	petD_1	2	2	80342	80816	+			Diapensia_lapponica: RNA-seq edited
+RNA_Diapensia_lapponica	rpl16	rpl16_1	1	2	87707	87715	-	cis		Diapensia_lapponica: RNA-seq edited
+RNA_Diapensia_lapponica	rpl16	rpl16_1	2	2	86077	86481	-			Diapensia_lapponica: RNA-seq edited
+RNA_Dioscorea_communis	petB	petB_1	1	2	74889	74894	+	cis		Dioscorea_communis: RNA-seq edited; sites not used
+RNA_Dioscorea_communis	petB	petB_1	2	2	75664	76305	+			Dioscorea_communis: RNA-seq edited; sites not used
+RNA_Dioscorea_communis	petD	petD_1	1	2	76501	76508	+	cis		Dioscorea_communis: RNA-seq edited; sites not used
+RNA_Dioscorea_communis	petD	petD_1	2	2	77268	77742	+			Dioscorea_communis: RNA-seq edited; sites not used
+RNA_Dioscorea_communis	rpl16	rpl16_1	1	2	82701	82709	-	cis		Dioscorea_communis: RNA-seq edited; sites not used
+RNA_Dioscorea_communis	rpl16	rpl16_1	2	2	81282	81680	-			Dioscorea_communis: RNA-seq edited; sites not used
+RNA_Drosera_rotundifolia	petB	petB_1	1	2	53153	53158	+	cis		Drosera_rotundifolia: RNA-seq edited; sites not used
+RNA_Drosera_rotundifolia	petB	petB_1	2	2	53964	54605	+			Drosera_rotundifolia: RNA-seq edited; sites not used
+RNA_Drosera_rotundifolia	petD	petD_1	1	2	54823	54830	+	cis		Drosera_rotundifolia: RNA-seq edited; sites not used
+RNA_Drosera_rotundifolia	petD	petD_1	2	2	55605	56079	+			Drosera_rotundifolia: RNA-seq edited; sites not used
+RNA_Drosera_rotundifolia	rpl16	rpl16_1	1	2	61103	61111	-	cis		Drosera_rotundifolia: RNA-seq edited; sites not used
+RNA_Drosera_rotundifolia	rpl16	rpl16_1	2	2	59784	60182	-			Drosera_rotundifolia: RNA-seq edited; sites not used
+RNA_Ecballium_elaterium	petB	petB_1	1	2	76988	76993	+	cis		Ecballium_elaterium: RNA-seq edited; sites not used
+RNA_Ecballium_elaterium	petB	petB_1	2	2	77759	78400	+			Ecballium_elaterium: RNA-seq edited; sites not used
+RNA_Ecballium_elaterium	petD	petD_1	1	2	78593	78600	+	cis		Ecballium_elaterium: RNA-seq edited; sites not used
+RNA_Ecballium_elaterium	petD	petD_1	2	2	79321	79795	+			Ecballium_elaterium: RNA-seq edited; sites not used
+RNA_Ecballium_elaterium	rpl16	rpl16_1	1	2	84784	84792	-	cis		Ecballium_elaterium: RNA-seq edited; sites not used
+RNA_Ecballium_elaterium	rpl16	rpl16_1	2	2	83288	83686	-			Ecballium_elaterium: RNA-seq edited; sites not used
+RNA_Eryngium_campestre	petB	petB_1	1	2	76987	76992	+	cis		Eryngium_campestre: RNA-seq edited; sites not used
+RNA_Eryngium_campestre	petB	petB_1	2	2	77756	78397	+			Eryngium_campestre: RNA-seq edited; sites not used
+RNA_Eryngium_campestre	petD	petD_1	1	2	78604	78611	+	cis		Eryngium_campestre: RNA-seq edited; sites not used
+RNA_Eryngium_campestre	petD	petD_1	2	2	79386	79860	+			Eryngium_campestre: RNA-seq edited; sites not used
+RNA_Eryngium_campestre	rpl16	rpl16_1	1	2	84758	84766	-	cis		Eryngium_campestre: RNA-seq edited; sites not used
+RNA_Eryngium_campestre	rpl16	rpl16_1	2	2	83383	83781	-			Eryngium_campestre: RNA-seq edited; sites not used
+RNA_Erythranthe_guttata	petB	petB_1	1	2	74560	74565	+	cis		Erythranthe_guttata: RNA-seq edited; sites not used
+RNA_Erythranthe_guttata	petB	petB_1	2	2	75306	75947	+			Erythranthe_guttata: RNA-seq edited; sites not used
+RNA_Erythranthe_guttata	petD	petD_1	1	2	76141	76148	+	cis		Erythranthe_guttata: RNA-seq edited; sites not used
+RNA_Erythranthe_guttata	petD	petD_1	2	2	76879	77353	+			Erythranthe_guttata: RNA-seq edited; sites not used
+RNA_Erythranthe_guttata	rpl16	rpl16_1	1	2	82062	82070	-	cis		Erythranthe_guttata: RNA-seq edited; sites not used
+RNA_Erythranthe_guttata	rpl16	rpl16_1	2	2	80781	81179	-			Erythranthe_guttata: RNA-seq edited; sites not used
+RNA_Euonymus_europaeus	petD	petD_1	1	2	78513	78520	+	cis		Euonymus_europaeus: RNA-seq edited; sites not used
+RNA_Euonymus_europaeus	petD	petD_1	2	2	79250	79724	+			Euonymus_europaeus: RNA-seq edited; sites not used
+RNA_Euonymus_europaeus	rpl16	rpl16_1	1	2	84849	84857	-	cis		Euonymus_europaeus: RNA-seq edited; sites not used
+RNA_Euonymus_europaeus	rpl16	rpl16_1	2	2	83340	83738	-			Euonymus_europaeus: RNA-seq edited; sites not used
+RNA_Euphorbia_maculata	petB	petB_1	1	2	81266	81271	+	cis		Euphorbia_maculata: RNA-seq edited; sites not used
+RNA_Euphorbia_maculata	petB	petB_1	2	2	82076	82717	+			Euphorbia_maculata: RNA-seq edited; sites not used
+RNA_Euphorbia_maculata	petD	petD_1	1	2	82930	82937	+	cis		Euphorbia_maculata: RNA-seq edited; sites not used
+RNA_Euphorbia_maculata	petD	petD_1	2	2	83724	84198	+			Euphorbia_maculata: RNA-seq edited; sites not used
+RNA_Euphorbia_maculata	rpl16	rpl16_1	1	2	89188	89196	-	cis		Euphorbia_maculata: RNA-seq edited; sites not used
+RNA_Euphorbia_maculata	rpl16	rpl16_1	2	2	87501	87899	-			Euphorbia_maculata: RNA-seq edited; sites not used
+RNA_Filago_lutescens	petB	petB_1	1	2	75801	75806	+	cis		Filago_lutescens: RNA-seq edited
+RNA_Filago_lutescens	petB	petB_1	2	2	76577	77218	+			Filago_lutescens: RNA-seq edited
+RNA_Filago_lutescens	petD	petD_1	1	2	77407	77414	+	cis		Filago_lutescens: RNA-seq edited
+RNA_Filago_lutescens	petD	petD_1	2	2	78121	78595	+			Filago_lutescens: RNA-seq edited
+RNA_Filago_lutescens	rpl16	rpl16_1	1	2	83431	83439	-	cis		Filago_lutescens: RNA-seq edited
+RNA_Filago_lutescens	rpl16	rpl16_1	2	2	82070	82468	-			Filago_lutescens: RNA-seq edited
+RNA_Frangula_alnus	petB	petB_1	1	2	80052	80057	+	cis		Frangula_alnus: RNA-seq edited
+RNA_Frangula_alnus	petB	petB_1	2	2	80874	81515	+			Frangula_alnus: RNA-seq edited
+RNA_Frangula_alnus	petD	petD_1	1	2	81724	81731	+	cis		Frangula_alnus: RNA-seq edited
+RNA_Frangula_alnus	petD	petD_1	2	2	82456	82930	+			Frangula_alnus: RNA-seq edited
+RNA_Frangula_alnus	rpl16	rpl16_1	1	2	87891	87899	-	cis		Frangula_alnus: RNA-seq edited
+RNA_Frangula_alnus	rpl16	rpl16_1	2	2	86450	86848	-			Frangula_alnus: RNA-seq edited
+RNA_Fraxinus_excelsior	petB	petB_1	1	2	78122	78127	+	cis		Fraxinus_excelsior: RNA-seq edited; sites not used
+RNA_Fraxinus_excelsior	petB	petB_1	2	2	78836	79477	+			Fraxinus_excelsior: RNA-seq edited; sites not used
+RNA_Fraxinus_excelsior	petD	petD_1	1	2	79660	79667	+	cis		Fraxinus_excelsior: RNA-seq edited; sites not used
+RNA_Fraxinus_excelsior	petD	petD_1	2	2	80406	80880	+			Fraxinus_excelsior: RNA-seq edited; sites not used
+RNA_Fraxinus_excelsior	rpl16	rpl16_1	1	2	85548	85556	-	cis		Fraxinus_excelsior: RNA-seq edited; sites not used
+RNA_Fraxinus_excelsior	rpl16	rpl16_1	2	2	84291	84689	-			Fraxinus_excelsior: RNA-seq edited; sites not used
+RNA_Fuchsia_magellanica	petD	petD_1	1	2	79911	79918	+	cis		Fuchsia_magellanica: RNA-seq edited
+RNA_Fuchsia_magellanica	petD	petD_1	2	2	80671	81145	+			Fuchsia_magellanica: RNA-seq edited
+RNA_Fuchsia_magellanica	rpl16	rpl16_1	1	2	86200	86208	-	cis		Fuchsia_magellanica: RNA-seq edited
+RNA_Fuchsia_magellanica	rpl16	rpl16_1	2	2	84763	85161	-			Fuchsia_magellanica: RNA-seq edited
+RNA_Geranium_pyrenaicum	petB	petB_1	1	2	10067	10072	+	cis		Geranium_pyrenaicum: RNA-seq edited; sites not used
+RNA_Geranium_pyrenaicum	petB	petB_1	2	2	10959	11600	+			Geranium_pyrenaicum: RNA-seq edited; sites not used
+RNA_Geranium_pyrenaicum	petD	petD_1	1	2	11699	11703	+	cis		Geranium_pyrenaicum: RNA-seq edited; sites not used
+RNA_Geranium_pyrenaicum	petD	petD_1	2	2	12568	13042	+			Geranium_pyrenaicum: RNA-seq edited; sites not used
+RNA_Geranium_pyrenaicum	rpl16	rpl16_1	1	2	21912	21920	-	cis		Geranium_pyrenaicum: RNA-seq edited; sites not used
+RNA_Geranium_pyrenaicum	rpl16	rpl16_1	2	2	21021	21431	-			Geranium_pyrenaicum: RNA-seq edited; sites not used
+RNA_Geranium_robertianum	petB	petB_1	1	2	98231	98236	+	cis		Geranium_robertianum: RNA-seq edited; sites not used
+RNA_Geranium_robertianum	petB	petB_1	2	2	99098	99739	+			Geranium_robertianum: RNA-seq edited; sites not used
+RNA_Geranium_robertianum	petD	petD_1	1	2	99948	99955	+	cis		Geranium_robertianum: RNA-seq edited; sites not used
+RNA_Geranium_robertianum	petD	petD_1	2	2	100708	101182	+			Geranium_robertianum: RNA-seq edited; sites not used
+RNA_Helianthemum_oelandicum	petB	petB_1	1	2	79011	79016	-	cis		Helianthemum_oelandicum: RNA-seq edited
+RNA_Helianthemum_oelandicum	petB	petB_1	2	2	77320	77961	-			Helianthemum_oelandicum: RNA-seq edited
+RNA_Helianthemum_oelandicum	petD	petD_1	1	2	77057	77064	-	cis		Helianthemum_oelandicum: RNA-seq edited
+RNA_Helianthemum_oelandicum	petD	petD_1	2	2	75904	76378	-			Helianthemum_oelandicum: RNA-seq edited
+RNA_Helianthemum_oelandicum	rpl16	rpl16_1	1	2	96882	96890	-	cis		Helianthemum_oelandicum: RNA-seq edited
+RNA_Helianthemum_oelandicum	rpl16	rpl16_1	2	2	95342	95770	-			Helianthemum_oelandicum: RNA-seq edited
+RNA_Hibiscus_verdcourtii	petB	petB_1	1	2	79779	79784	+	cis		Hibiscus_verdcourtii: RNA-seq edited; sites not used
+RNA_Hibiscus_verdcourtii	petB	petB_1	2	2	80597	81238	+			Hibiscus_verdcourtii: RNA-seq edited; sites not used
+RNA_Hibiscus_verdcourtii	petD	petD_1	1	2	81447	81454	+	cis		Hibiscus_verdcourtii: RNA-seq edited; sites not used
+RNA_Hibiscus_verdcourtii	petD	petD_1	2	2	82193	82667	+			Hibiscus_verdcourtii: RNA-seq edited; sites not used
+RNA_Hibiscus_verdcourtii	rpl16	rpl16_1	1	2	87708	87716	-	cis		Hibiscus_verdcourtii: RNA-seq edited; sites not used
+RNA_Hibiscus_verdcourtii	rpl16	rpl16_1	2	2	86174	86572	-			Hibiscus_verdcourtii: RNA-seq edited; sites not used
+RNA_Hordeum_vulgare	petB	petB_1	1	2	71946	71951	+	cis		Hordeum_vulgare: RNA-seq edited; sites not used
+RNA_Hordeum_vulgare	petB	petB_1	2	2	72705	73346	+			Hordeum_vulgare: RNA-seq edited; sites not used
+RNA_Hordeum_vulgare	petD	petD_1	1	2	73421	73425	+	cis		Hordeum_vulgare: RNA-seq edited; sites not used
+RNA_Hordeum_vulgare	petD	petD_1	2	2	74290	74764	+			Hordeum_vulgare: RNA-seq edited; sites not used
+RNA_Hordeum_vulgare	rpl16	rpl16_1	1	2	79829	79837	-	cis		Hordeum_vulgare: RNA-seq edited; sites not used
+RNA_Hordeum_vulgare	rpl16	rpl16_1	2	2	78361	78762	-			Hordeum_vulgare: RNA-seq edited; sites not used
+RNA_Houttuynia_cordata	petB	petB_1	1	2	78581	78586	+	cis		Houttuynia_cordata: RNA-seq edited; sites not used
+RNA_Houttuynia_cordata	petB	petB_1	2	2	79740	80381	+			Houttuynia_cordata: RNA-seq edited; sites not used
+RNA_Houttuynia_cordata	petD	petD_1	1	2	80579	80586	+	cis		Houttuynia_cordata: RNA-seq edited; sites not used
+RNA_Houttuynia_cordata	petD	petD_1	2	2	81294	81768	+			Houttuynia_cordata: RNA-seq edited; sites not used
+RNA_Humulus_lupulus	petB	petB_1	1	2	76342	76347	+	cis		Humulus_lupulus: RNA-seq edited; sites not used
+RNA_Humulus_lupulus	petB	petB_1	2	2	77076	77717	+			Humulus_lupulus: RNA-seq edited; sites not used
+RNA_Humulus_lupulus	petD	petD_1	1	2	77758	77762	+	cis		Humulus_lupulus: RNA-seq edited; sites not used
+RNA_Humulus_lupulus	petD	petD_1	2	2	78665	79139	+			Humulus_lupulus: RNA-seq edited; sites not used
+RNA_Humulus_lupulus	rpl16	rpl16_1	1	2	83756	83764	-	cis		Humulus_lupulus: RNA-seq edited; sites not used
+RNA_Humulus_lupulus	rpl16	rpl16_1	2	2	82328	82726	-			Humulus_lupulus: RNA-seq edited; sites not used
+RNA_Hypericum_perforatum	petB	petB_1	1	2	235366	235371	+	cis		Hypericum_perforatum: RNA-seq edited; sites not used
+RNA_Hypericum_perforatum	petB	petB_1	2	2	236253	236894	+			Hypericum_perforatum: RNA-seq edited; sites not used
+RNA_Hypericum_perforatum	petD	petD_1	1	2	237111	237118	+	cis		Hypericum_perforatum: RNA-seq edited; sites not used
+RNA_Hypericum_perforatum	petD	petD_1	2	2	237973	238447	+			Hypericum_perforatum: RNA-seq edited; sites not used
+RNA_Ilex_aquifolium	petB	petB_1	1	2	77770	77775	+	cis		Ilex_aquifolium: RNA-seq edited; sites not used
+RNA_Ilex_aquifolium	petB	petB_1	2	2	78536	79177	+			Ilex_aquifolium: RNA-seq edited; sites not used
+RNA_Ilex_aquifolium	petD	petD_1	1	2	79372	79379	+	cis		Ilex_aquifolium: RNA-seq edited; sites not used
+RNA_Ilex_aquifolium	petD	petD_1	2	2	80101	80575	+			Ilex_aquifolium: RNA-seq edited; sites not used
+RNA_Ilex_aquifolium	rpl16	rpl16_1	1	2	85389	85397	-	cis		Ilex_aquifolium: RNA-seq edited; sites not used
+RNA_Ilex_aquifolium	rpl16	rpl16_1	2	2	84068	84466	-			Ilex_aquifolium: RNA-seq edited; sites not used
+RNA_Impatiens_parviflora	petB	petB_1	1	2	74426	74431	+	cis		Impatiens_parviflora: RNA-seq edited
+RNA_Impatiens_parviflora	petB	petB_1	2	2	75190	75831	+			Impatiens_parviflora: RNA-seq edited
+RNA_Impatiens_parviflora	petD	petD_1	1	2	76029	76036	+	cis		Impatiens_parviflora: RNA-seq edited
+RNA_Impatiens_parviflora	petD	petD_1	2	2	76783	77257	+			Impatiens_parviflora: RNA-seq edited
+RNA_Impatiens_parviflora	rpl16	rpl16_1	1	2	82097	82105	-	cis		Impatiens_parviflora: RNA-seq edited
+RNA_Impatiens_parviflora	rpl16	rpl16_1	2	2	80656	81060	-			Impatiens_parviflora: RNA-seq edited
+RNA_Juncus_conglomeratus	petB	petB_1	1	2	71865	71870	+	cis		Juncus_conglomeratus: RNA-seq edited
+RNA_Juncus_conglomeratus	petB	petB_1	2	2	72657	73298	+			Juncus_conglomeratus: RNA-seq edited
+RNA_Juncus_conglomeratus	petD	petD_1	1	2	73493	73500	+	cis		Juncus_conglomeratus: RNA-seq edited
+RNA_Juncus_conglomeratus	petD	petD_1	2	2	74266	74740	+			Juncus_conglomeratus: RNA-seq edited
+RNA_Juncus_conglomeratus	rpl16	rpl16_1	1	2	87661	87669	-	cis		Juncus_conglomeratus: RNA-seq edited
+RNA_Juncus_conglomeratus	rpl16	rpl16_1	2	2	86140	86538	-			Juncus_conglomeratus: RNA-seq edited
+RNA_Lactuca_saligna	petB	petB_1	1	2	76156	76161	+	cis		Lactuca_saligna: RNA-seq edited; sites not used
+RNA_Lactuca_saligna	petB	petB_1	2	2	76932	77573	+			Lactuca_saligna: RNA-seq edited; sites not used
+RNA_Lactuca_saligna	petD	petD_1	1	2	77762	77769	+	cis		Lactuca_saligna: RNA-seq edited; sites not used
+RNA_Lactuca_saligna	petD	petD_1	2	2	78479	78953	+			Lactuca_saligna: RNA-seq edited; sites not used
+RNA_Lactuca_saligna	rpl16	rpl16_1	1	2	83863	83871	-	cis		Lactuca_saligna: RNA-seq edited; sites not used
+RNA_Lactuca_saligna	rpl16	rpl16_1	2	2	82441	82839	-			Lactuca_saligna: RNA-seq edited; sites not used
+RNA_Lactuca_serriola	petB	petB_1	1	2	76167	76172	+	cis		Lactuca_serriola: RNA-seq edited
+RNA_Lactuca_serriola	petB	petB_1	2	2	76943	77584	+			Lactuca_serriola: RNA-seq edited
+RNA_Lactuca_serriola	petD	petD_1	1	2	77773	77780	+	cis		Lactuca_serriola: RNA-seq edited
+RNA_Lactuca_serriola	petD	petD_1	2	2	78491	78965	+			Lactuca_serriola: RNA-seq edited
+RNA_Lactuca_serriola	rpl16	rpl16_1	1	2	83871	83879	-	cis		Lactuca_serriola: RNA-seq edited
+RNA_Lactuca_serriola	rpl16	rpl16_1	2	2	82450	82848	-			Lactuca_serriola: RNA-seq edited
+RNA_Levisticum_officinale	petB	petB_1	1	2	76920	76925	+	cis		Levisticum_officinale: RNA-seq edited; sites not used
+RNA_Levisticum_officinale	petB	petB_1	2	2	77677	78318	+			Levisticum_officinale: RNA-seq edited; sites not used
+RNA_Levisticum_officinale	petD	petD_1	1	2	78498	78505	+	cis		Levisticum_officinale: RNA-seq edited; sites not used
+RNA_Levisticum_officinale	petD	petD_1	2	2	79247	79721	+			Levisticum_officinale: RNA-seq edited; sites not used
+RNA_Levisticum_officinale	rpl16	rpl16_1	1	2	84577	84585	-	cis		Levisticum_officinale: RNA-seq edited; sites not used
+RNA_Levisticum_officinale	rpl16	rpl16_1	2	2	83209	83607	-			Levisticum_officinale: RNA-seq edited; sites not used
+RNA_Linum_bienne	petB	petB_1	1	2	68581	68586	+	cis		Linum_bienne: RNA-seq edited
+RNA_Linum_bienne	petB	petB_1	2	2	69378	70019	+			Linum_bienne: RNA-seq edited
+RNA_Linum_bienne	petD	petD_1	1	2	70210	70217	+	cis		Linum_bienne: RNA-seq edited
+RNA_Linum_bienne	petD	petD_1	2	2	71041	71515	+			Linum_bienne: RNA-seq edited
+RNA_Linum_bienne	rpl16	rpl16_1	1	2	76419	76427	-	cis		Linum_bienne: RNA-seq edited
+RNA_Linum_bienne	rpl16	rpl16_1	2	2	74953	75348	-			Linum_bienne: RNA-seq edited
+RNA_Lobelia_urens	petB	petB_1	1	2	74292	74297	+	cis		Lobelia_urens: RNA-seq edited; sites not used
+RNA_Lobelia_urens	petB	petB_1	2	2	75056	75697	+			Lobelia_urens: RNA-seq edited; sites not used
+RNA_Lobelia_urens	petD	petD_1	1	2	75893	75900	+	cis		Lobelia_urens: RNA-seq edited; sites not used
+RNA_Lobelia_urens	petD	petD_1	2	2	76602	77076	+			Lobelia_urens: RNA-seq edited; sites not used
+RNA_Lobelia_urens	rpl16	rpl16_1	1	2	82107	82115	-	cis		Lobelia_urens: RNA-seq edited; sites not used
+RNA_Lobelia_urens	rpl16	rpl16_1	2	2	80601	80999	-			Lobelia_urens: RNA-seq edited; sites not used
+RNA_Lythrum_salicaria	petB	petB_1	1	2	79811	79816	+	cis		Lythrum_salicaria: RNA-seq edited
+RNA_Lythrum_salicaria	petB	petB_1	2	2	80598	81239	+			Lythrum_salicaria: RNA-seq edited
+RNA_Lythrum_salicaria	petD	petD_1	1	2	81438	81445	+	cis		Lythrum_salicaria: RNA-seq edited
+RNA_Lythrum_salicaria	petD	petD_1	2	2	82198	82672	+			Lythrum_salicaria: RNA-seq edited
+RNA_Lythrum_salicaria	rpl16	rpl16_1	1	2	87605	87613	-	cis		Lythrum_salicaria: RNA-seq edited
+RNA_Lythrum_salicaria	rpl16	rpl16_1	2	2	86208	86606	-			Lythrum_salicaria: RNA-seq edited
+RNA_Malus_domestica	petD	petD_1	1	2	80564	80571	+	cis		Malus_domestica: RNA-seq edited; sites not used
+RNA_Malus_domestica	petD	petD_1	2	2	81296	81770	+			Malus_domestica: RNA-seq edited; sites not used
+RNA_Malus_domestica	rpl16	rpl16_1	1	2	86725	86733	-	cis		Malus_domestica: RNA-seq edited; sites not used
+RNA_Malus_domestica	rpl16	rpl16_1	2	2	85338	85736	-			Malus_domestica: RNA-seq edited; sites not used
+RNA_Medicago_sativa	petB	petB_1	1	2	87670	87675	+	cis		Medicago_sativa: RNA-seq edited; sites not used
+RNA_Medicago_sativa	petB	petB_1	2	2	88505	89146	+			Medicago_sativa: RNA-seq edited; sites not used
+RNA_Medicago_sativa	petD	petD_1	1	2	89344	89351	+	cis		Medicago_sativa: RNA-seq edited; sites not used
+RNA_Medicago_sativa	petD	petD_1	2	2	90067	90541	+			Medicago_sativa: RNA-seq edited; sites not used
+RNA_Medicago_sativa	rpl16	rpl16_1	1	2	96214	96222	-	cis		Medicago_sativa: RNA-seq edited; sites not used
+RNA_Medicago_sativa	rpl16	rpl16_1	2	2	94738	95136	-			Medicago_sativa: RNA-seq edited; sites not used
+RNA_Myrica_gale	petB	petB_1	1	2	79564	79569	+	cis		Myrica_gale: RNA-seq edited; sites not used
+RNA_Myrica_gale	petB	petB_1	2	2	80399	81040	+			Myrica_gale: RNA-seq edited; sites not used
+RNA_Myrica_gale	petD	petD_1	1	2	81255	81262	+	cis		Myrica_gale: RNA-seq edited; sites not used
+RNA_Myrica_gale	petD	petD_1	2	2	81873	82347	+			Myrica_gale: RNA-seq edited; sites not used
+RNA_Myrica_gale	rpl16	rpl16_1	1	2	87580	87588	-	cis		Myrica_gale: RNA-seq edited; sites not used
+RNA_Myrica_gale	rpl16	rpl16_1	2	2	85900	86298	-			Myrica_gale: RNA-seq edited; sites not used
+RNA_Myriophyllum_alterniflorum	petB	petB_1	1	2	78627	78632	+	cis		Myriophyllum_alterniflorum: RNA-seq edited
+RNA_Myriophyllum_alterniflorum	petB	petB_1	2	2	79430	80071	+			Myriophyllum_alterniflorum: RNA-seq edited
+RNA_Myriophyllum_alterniflorum	petD	petD_1	1	2	80264	80271	+	cis		Myriophyllum_alterniflorum: RNA-seq edited
+RNA_Myriophyllum_alterniflorum	petD	petD_1	2	2	80969	81443	+			Myriophyllum_alterniflorum: RNA-seq edited
+RNA_Myriophyllum_alterniflorum	rpl16	rpl16_1	1	2	86526	86534	-	cis		Myriophyllum_alterniflorum: RNA-seq edited
+RNA_Myriophyllum_alterniflorum	rpl16	rpl16_1	2	2	84955	85350	-			Myriophyllum_alterniflorum: RNA-seq edited
+RNA_Narcissus_pseudonarcissus	rpl16	rpl16_1	1	2	84821	84829	-	cis		Narcissus_pseudonarcissus: RNA-seq edited; sites not used
+RNA_Narcissus_pseudonarcissus	rpl16	rpl16_1	2	2	83414	83812	-			Narcissus_pseudonarcissus: RNA-seq edited; sites not used
+RNA_Nardus_stricta	petD	petD_1	1	2	71968	71972	+	cis		Nardus_stricta: RNA-seq edited; sites not used
+RNA_Nardus_stricta	petD	petD_1	2	2	72838	73312	+			Nardus_stricta: RNA-seq edited; sites not used
+RNA_Nardus_stricta	rpl16	rpl16_1	1	2	78409	78417	-	cis		Nardus_stricta: RNA-seq edited; sites not used
+RNA_Nardus_stricta	rpl16	rpl16_1	2	2	76917	77318	-			Nardus_stricta: RNA-seq edited; sites not used
+RNA_Nicandra_physalodes	petB	petB_1	1	2	78136	78141	+	cis		Nicandra_physalodes: RNA-seq edited; sites not used
+RNA_Nicandra_physalodes	petB	petB_1	2	2	78904	79545	+			Nicandra_physalodes: RNA-seq edited; sites not used
+RNA_Nicandra_physalodes	petD	petD_1	1	2	79736	79743	+	cis		Nicandra_physalodes: RNA-seq edited; sites not used
+RNA_Nicandra_physalodes	petD	petD_1	2	2	80486	80960	+			Nicandra_physalodes: RNA-seq edited; sites not used
+RNA_Nicandra_physalodes	rpl16	rpl16_1	1	2	85826	85834	-	cis		Nicandra_physalodes: RNA-seq edited; sites not used
+RNA_Nicandra_physalodes	rpl16	rpl16_1	2	2	84362	84757	-			Nicandra_physalodes: RNA-seq edited; sites not used
+RNA_Nuphar_pumila	petB	petB_1	1	2	81694	81699	+	cis		Nuphar_pumila: RNA-seq edited
+RNA_Nuphar_pumila	petB	petB_1	2	2	82477	83118	+			Nuphar_pumila: RNA-seq edited
+RNA_Nuphar_pumila	petD	petD_1	1	2	83312	83319	+	cis		Nuphar_pumila: RNA-seq edited
+RNA_Nuphar_pumila	petD	petD_1	2	2	83965	84439	+			Nuphar_pumila: RNA-seq edited
+RNA_Nuphar_pumila	rpl16	rpl16_1	1	2	89419	89427	-	cis		Nuphar_pumila: RNA-seq edited
+RNA_Nuphar_pumila	rpl16	rpl16_1	2	2	88224	88622	-			Nuphar_pumila: RNA-seq edited
+RNA_Nymphaea_alba	petB	petB_1	1	2	81179	81184	+	cis		Nymphaea_alba: RNA-seq edited
+RNA_Nymphaea_alba	petB	petB_1	2	2	81978	82619	+			Nymphaea_alba: RNA-seq edited
+RNA_Nymphaea_alba	petD	petD_1	1	2	82818	82825	+	cis		Nymphaea_alba: RNA-seq edited
+RNA_Nymphaea_alba	petD	petD_1	2	2	83468	83942	+			Nymphaea_alba: RNA-seq edited
+RNA_Nymphaea_alba	rpl16	rpl16_1	1	2	88864	88872	-	cis		Nymphaea_alba: RNA-seq edited
+RNA_Nymphaea_alba	rpl16	rpl16_1	2	2	87670	88068	-			Nymphaea_alba: RNA-seq edited
+RNA_Nymphoides_peltata	petB	petB_1	1	2	74955	74960	+	cis		Nymphoides_peltata: RNA-seq edited; sites not used
+RNA_Nymphoides_peltata	petB	petB_1	2	2	75735	76376	+			Nymphoides_peltata: RNA-seq edited; sites not used
+RNA_Nymphoides_peltata	petD	petD_1	1	2	76566	76573	+	cis		Nymphoides_peltata: RNA-seq edited; sites not used
+RNA_Nymphoides_peltata	petD	petD_1	2	2	77335	77809	+			Nymphoides_peltata: RNA-seq edited; sites not used
+RNA_Nymphoides_peltata	rpl16	rpl16_1	1	2	82821	82829	-	cis		Nymphoides_peltata: RNA-seq edited; sites not used
+RNA_Nymphoides_peltata	rpl16	rpl16_1	2	2	81318	81716	-			Nymphoides_peltata: RNA-seq edited; sites not used
+RNA_Oxyria_digyna	petB	petB_1	1	2	77030	77035	+	cis		Oxyria_digyna: RNA-seq edited
+RNA_Oxyria_digyna	petB	petB_1	2	2	77777	78418	+			Oxyria_digyna: RNA-seq edited
+RNA_Oxyria_digyna	petD	petD_1	1	2	78642	78649	+	cis		Oxyria_digyna: RNA-seq edited
+RNA_Oxyria_digyna	petD	petD_1	2	2	79391	79865	+			Oxyria_digyna: RNA-seq edited
+RNA_Oxyria_digyna	rpl16	rpl16_1	1	2	84706	84714	-	cis		Oxyria_digyna: RNA-seq edited
+RNA_Oxyria_digyna	rpl16	rpl16_1	2	2	83322	83720	-			Oxyria_digyna: RNA-seq edited
+RNA_Papaver_somniferum	petB	petB_1	1	2	73921	73926	+	cis		Papaver_somniferum: RNA-seq edited; sites not used
+RNA_Papaver_somniferum	petB	petB_1	2	2	74652	75293	+			Papaver_somniferum: RNA-seq edited; sites not used
+RNA_Papaver_somniferum	petD	petD_1	1	2	75485	75492	+	cis		Papaver_somniferum: RNA-seq edited; sites not used
+RNA_Papaver_somniferum	petD	petD_1	2	2	76199	76673	+			Papaver_somniferum: RNA-seq edited; sites not used
+RNA_Papaver_somniferum	rpl16	rpl16_1	1	2	81539	81547	-	cis		Papaver_somniferum: RNA-seq edited; sites not used
+RNA_Papaver_somniferum	rpl16	rpl16_1	2	2	80139	80537	-			Papaver_somniferum: RNA-seq edited; sites not used
+RNA_Paulownia_tomentosa	petB	petB_1	1	2	74982	74987	+	cis		Paulownia_tomentosa: RNA-seq edited; sites not used
+RNA_Paulownia_tomentosa	petB	petB_1	2	2	75717	76358	+			Paulownia_tomentosa: RNA-seq edited; sites not used
+RNA_Paulownia_tomentosa	petD	petD_1	1	2	76558	76565	+	cis		Paulownia_tomentosa: RNA-seq edited; sites not used
+RNA_Paulownia_tomentosa	petD	petD_1	2	2	77299	77773	+			Paulownia_tomentosa: RNA-seq edited; sites not used
+RNA_Paulownia_tomentosa	rpl16	rpl16_1	1	2	82501	82509	-	cis		Paulownia_tomentosa: RNA-seq edited; sites not used
+RNA_Paulownia_tomentosa	rpl16	rpl16_1	2	2	81201	81599	-			Paulownia_tomentosa: RNA-seq edited; sites not used
+RNA_Pentaglottis_sempervirens	petB	petB_1	1	2	71965	71970	+	cis		Pentaglottis_sempervirens: RNA-seq edited
+RNA_Pentaglottis_sempervirens	petB	petB_1	2	2	72741	73382	+			Pentaglottis_sempervirens: RNA-seq edited
+RNA_Pentaglottis_sempervirens	petD	petD_1	1	2	73578	73585	+	cis		Pentaglottis_sempervirens: RNA-seq edited
+RNA_Pentaglottis_sempervirens	petD	petD_1	2	2	74335	74809	+			Pentaglottis_sempervirens: RNA-seq edited
+RNA_Pentaglottis_sempervirens	rpl16	rpl16_1	1	2	79736	79744	-	cis		Pentaglottis_sempervirens: RNA-seq edited
+RNA_Pentaglottis_sempervirens	rpl16	rpl16_1	2	2	78241	78639	-			Pentaglottis_sempervirens: RNA-seq edited
+RNA_Phragmites_australis	petB	petB_1	1	2	73234	73239	+	cis		Phragmites_australis: RNA-seq edited; sites not used
+RNA_Phragmites_australis	petB	petB_1	2	2	73987	74628	+			Phragmites_australis: RNA-seq edited; sites not used
+RNA_Phragmites_australis	petD	petD_1	1	2	74703	74707	+	cis		Phragmites_australis: RNA-seq edited; sites not used
+RNA_Phragmites_australis	petD	petD_1	2	2	75559	76033	+			Phragmites_australis: RNA-seq edited; sites not used
+RNA_Phragmites_australis	rpl16	rpl16_1	1	2	81073	81081	-	cis		Phragmites_australis: RNA-seq edited; sites not used
+RNA_Phragmites_australis	rpl16	rpl16_1	2	2	79600	80001	-			Phragmites_australis: RNA-seq edited; sites not used
+RNA_Platanthera_chlorantha	petD	petD_1	1	2	76097	76104	+	cis		Platanthera_chlorantha: RNA-seq edited; sites not used
+RNA_Platanthera_chlorantha	petD	petD_1	2	2	76919	77393	+			Platanthera_chlorantha: RNA-seq edited; sites not used
+RNA_Platanus_x_hispanica	petB	petB_1	1	2	82836	82841	+	cis		Platanus_x_hispanica: RNA-seq edited
+RNA_Platanus_x_hispanica	petB	petB_1	2	2	83744	84385	+			Platanus_x_hispanica: RNA-seq edited
+RNA_Platanus_x_hispanica	petD	petD_1	1	2	84586	84593	+	cis		Platanus_x_hispanica: RNA-seq edited
+RNA_Platanus_x_hispanica	petD	petD_1	2	2	85303	85777	+			Platanus_x_hispanica: RNA-seq edited
+RNA_Platanus_x_hispanica	rpl16	rpl16_1	1	2	90839	90847	-	cis		Platanus_x_hispanica: RNA-seq edited
+RNA_Platanus_x_hispanica	rpl16	rpl16_1	2	2	89404	89802	-			Platanus_x_hispanica: RNA-seq edited
+RNA_Polygala_serpyllifolia	petB	petB_1	1	2	75479	75484	+	cis		Polygala_serpyllifolia: RNA-seq edited; sites not used
+RNA_Polygala_serpyllifolia	petB	petB_1	2	2	76298	76939	+			Polygala_serpyllifolia: RNA-seq edited; sites not used
+RNA_Polygala_serpyllifolia	petD	petD_1	1	2	77153	77160	+	cis		Polygala_serpyllifolia: RNA-seq edited; sites not used
+RNA_Polygala_serpyllifolia	petD	petD_1	2	2	77859	78333	+			Polygala_serpyllifolia: RNA-seq edited; sites not used
+RNA_Polygala_serpyllifolia	rpl16	rpl16_1	1	2	83498	83506	-	cis		Polygala_serpyllifolia: RNA-seq edited; sites not used
+RNA_Polygala_serpyllifolia	rpl16	rpl16_1	2	2	82006	82404	-			Polygala_serpyllifolia: RNA-seq edited; sites not used
+RNA_Pontederia_cordata	petB	petB_1	1	2	80585	80590	+	cis		Pontederia_cordata: RNA-seq edited
+RNA_Pontederia_cordata	petB	petB_1	2	2	81494	82135	+			Pontederia_cordata: RNA-seq edited
+RNA_Pontederia_cordata	petD	petD_1	1	2	82212	82216	+	cis		Pontederia_cordata: RNA-seq edited
+RNA_Pontederia_cordata	petD	petD_1	2	2	83115	83589	+			Pontederia_cordata: RNA-seq edited
+RNA_Pontederia_cordata	rpl16	rpl16_1	1	2	88428	88436	-	cis		Pontederia_cordata: RNA-seq edited
+RNA_Pontederia_cordata	rpl16	rpl16_1	2	2	87013	87411	-			Pontederia_cordata: RNA-seq edited
+RNA_Populus_alba	petB	petB_1	1	2	76701	76706	+	cis		Populus_alba: RNA-seq edited; sites not used
+RNA_Populus_alba	petB	petB_1	2	2	77511	78152	+			Populus_alba: RNA-seq edited; sites not used
+RNA_Populus_alba	petD	petD_1	1	2	78379	78386	+	cis		Populus_alba: RNA-seq edited; sites not used
+RNA_Populus_alba	petD	petD_1	2	2	79185	79659	+			Populus_alba: RNA-seq edited; sites not used
+RNA_Populus_alba	rpl16	rpl16_1	1	2	84684	84692	-	cis		Populus_alba: RNA-seq edited; sites not used
+RNA_Populus_alba	rpl16	rpl16_1	2	2	83167	83565	-			Populus_alba: RNA-seq edited; sites not used
+RNA_Populus_nigra	petB	petB_1	1	2	75864	75869	+	cis		Populus_nigra: RNA-seq edited; sites not used
+RNA_Populus_nigra	petB	petB_1	2	2	76674	77315	+			Populus_nigra: RNA-seq edited; sites not used
+RNA_Populus_nigra	petD	petD_1	1	2	77542	77549	+	cis		Populus_nigra: RNA-seq edited; sites not used
+RNA_Populus_nigra	petD	petD_1	2	2	78345	78819	+			Populus_nigra: RNA-seq edited; sites not used
+RNA_Populus_nigra	rpl16	rpl16_1	1	2	83861	83869	-	cis		Populus_nigra: RNA-seq edited; sites not used
+RNA_Populus_nigra	rpl16	rpl16_1	2	2	82326	82724	-			Populus_nigra: RNA-seq edited; sites not used
+RNA_Portulaca_oleracea	petB	petB_1	1	2	78451	78456	+	cis		Portulaca_oleracea: RNA-seq edited
+RNA_Portulaca_oleracea	petB	petB_1	2	2	79224	79865	+			Portulaca_oleracea: RNA-seq edited
+RNA_Portulaca_oleracea	petD	petD_1	1	2	80092	80099	+	cis		Portulaca_oleracea: RNA-seq edited
+RNA_Portulaca_oleracea	petD	petD_1	2	2	80886	81360	+			Portulaca_oleracea: RNA-seq edited
+RNA_Portulaca_oleracea	rpl16	rpl16_1	1	2	86370	86378	-	cis		Portulaca_oleracea: RNA-seq edited
+RNA_Portulaca_oleracea	rpl16	rpl16_1	2	2	84811	85209	-			Portulaca_oleracea: RNA-seq edited
+RNA_Potamogeton_perfoliatus	petB	petB_1	1	2	77962	77967	+	cis		Potamogeton_perfoliatus: RNA-seq edited; sites not used
+RNA_Potamogeton_perfoliatus	petB	petB_1	2	2	78775	79416	+			Potamogeton_perfoliatus: RNA-seq edited; sites not used
+RNA_Potamogeton_perfoliatus	petD	petD_1	1	2	79626	79633	+	cis		Potamogeton_perfoliatus: RNA-seq edited; sites not used
+RNA_Potamogeton_perfoliatus	petD	petD_1	2	2	80341	80815	+			Potamogeton_perfoliatus: RNA-seq edited; sites not used
+RNA_Potamogeton_perfoliatus	rpl16	rpl16_1	1	2	85587	85595	-	cis		Potamogeton_perfoliatus: RNA-seq edited; sites not used
+RNA_Potamogeton_perfoliatus	rpl16	rpl16_1	2	2	84233	84631	-			Potamogeton_perfoliatus: RNA-seq edited; sites not used
+RNA_Quercus_cerris	petB	petB_1	1	2	81001	81006	+	cis		Quercus_cerris: RNA-seq edited
+RNA_Quercus_cerris	petB	petB_1	2	2	81847	82488	+			Quercus_cerris: RNA-seq edited
+RNA_Quercus_cerris	petD	petD_1	1	2	82697	82704	+	cis		Quercus_cerris: RNA-seq edited
+RNA_Quercus_cerris	petD	petD_1	2	2	83343	83817	+			Quercus_cerris: RNA-seq edited
+RNA_Quercus_cerris	rpl16	rpl16_1	1	2	88833	88841	-	cis		Quercus_cerris: RNA-seq edited
+RNA_Quercus_cerris	rpl16	rpl16_1	2	2	87332	87730	-			Quercus_cerris: RNA-seq edited
+RNA_Ranunculus_repens	petB	petB_1	1	2	75739	75744	+	cis		Ranunculus_repens: RNA-seq edited; sites not used
+RNA_Ranunculus_repens	petB	petB_1	2	2	76548	77189	+			Ranunculus_repens: RNA-seq edited; sites not used
+RNA_Ranunculus_repens	petD	petD_1	1	2	77400	77407	+	cis		Ranunculus_repens: RNA-seq edited; sites not used
+RNA_Ranunculus_repens	petD	petD_1	2	2	78132	78606	+			Ranunculus_repens: RNA-seq edited; sites not used
+RNA_Ranunculus_repens	rpl16	rpl16_1	1	2	83678	83686	-	cis		Ranunculus_repens: RNA-seq edited; sites not used
+RNA_Ranunculus_repens	rpl16	rpl16_1	2	2	82194	82592	-			Ranunculus_repens: RNA-seq edited; sites not used
+RNA_Reseda_luteola	petB	petB_1	1	2	75738	75743	+	cis		Reseda_luteola: RNA-seq edited
+RNA_Reseda_luteola	petB	petB_1	2	2	76528	77169	+			Reseda_luteola: RNA-seq edited
+RNA_Reseda_luteola	petD	petD_1	1	2	77366	77373	+	cis		Reseda_luteola: RNA-seq edited
+RNA_Reseda_luteola	petD	petD_1	2	2	78087	78561	+			Reseda_luteola: RNA-seq edited
+RNA_Reseda_luteola	rpl16	rpl16_1	1	2	83152	83160	-	cis		Reseda_luteola: RNA-seq edited
+RNA_Reseda_luteola	rpl16	rpl16_1	2	2	81771	82169	-			Reseda_luteola: RNA-seq edited
+RNA_Ribes_rubrum	petB	petB_1	1	2	78349	78354	+	cis		Ribes_rubrum: RNA-seq edited; sites not used
+RNA_Ribes_rubrum	petB	petB_1	2	2	79143	79784	+			Ribes_rubrum: RNA-seq edited; sites not used
+RNA_Ribes_rubrum	petD	petD_1	1	2	79983	79990	+	cis		Ribes_rubrum: RNA-seq edited; sites not used
+RNA_Ribes_rubrum	petD	petD_1	2	2	80670	81144	+			Ribes_rubrum: RNA-seq edited; sites not used
+RNA_Ribes_rubrum	rpl16	rpl16_1	1	2	85975	85983	-	cis		Ribes_rubrum: RNA-seq edited; sites not used
+RNA_Ribes_rubrum	rpl16	rpl16_1	2	2	84555	84983	-			Ribes_rubrum: RNA-seq edited; sites not used
+RNA_Salix_alba	petB	petB_1	1	2	75514	75519	+	cis		Salix_alba: RNA-seq edited; sites not used
+RNA_Salix_alba	petB	petB_1	2	2	76340	76981	+			Salix_alba: RNA-seq edited; sites not used
+RNA_Salix_alba	petD	petD_1	1	2	77201	77208	+	cis		Salix_alba: RNA-seq edited; sites not used
+RNA_Salix_alba	petD	petD_1	2	2	77993	78467	+			Salix_alba: RNA-seq edited; sites not used
+RNA_Salix_alba	rpl16	rpl16_1	1	2	83599	83607	-	cis		Salix_alba: RNA-seq edited; sites not used
+RNA_Salix_alba	rpl16	rpl16_1	2	2	82096	82494	-			Salix_alba: RNA-seq edited; sites not used
+RNA_Sambucus_nigra	petB	petB_1	1	2	77752	77757	+	cis		Sambucus_nigra: RNA-seq edited; sites not used
+RNA_Sambucus_nigra	petB	petB_1	2	2	78530	79171	+			Sambucus_nigra: RNA-seq edited; sites not used
+RNA_Sambucus_nigra	petD	petD_1	1	2	79360	79367	+	cis		Sambucus_nigra: RNA-seq edited; sites not used
+RNA_Sambucus_nigra	petD	petD_1	2	2	80098	80572	+			Sambucus_nigra: RNA-seq edited; sites not used
+RNA_Sambucus_nigra	rpl16	rpl16_1	1	2	85531	85539	-	cis		Sambucus_nigra: RNA-seq edited; sites not used
+RNA_Sambucus_nigra	rpl16	rpl16_1	2	2	84081	84479	-			Sambucus_nigra: RNA-seq edited; sites not used
+RNA_Saponaria_officinalis	petB	petB_1	1	2	73716	73721	+	cis		Saponaria_officinalis: RNA-seq edited; sites not used
+RNA_Saponaria_officinalis	petB	petB_1	2	2	74531	75172	+			Saponaria_officinalis: RNA-seq edited; sites not used
+RNA_Saponaria_officinalis	petD	petD_1	1	2	75380	75387	+	cis		Saponaria_officinalis: RNA-seq edited; sites not used
+RNA_Saponaria_officinalis	petD	petD_1	2	2	76158	76632	+			Saponaria_officinalis: RNA-seq edited; sites not used
+RNA_Saponaria_officinalis	rpl16	rpl16_1	1	2	81341	81349	-	cis		Saponaria_officinalis: RNA-seq edited; sites not used
+RNA_Saponaria_officinalis	rpl16	rpl16_1	2	2	80044	80442	-			Saponaria_officinalis: RNA-seq edited; sites not used
+RNA_Scheuchzeria_palustris	petB	petB_1	1	2	78314	78319	+	cis		Scheuchzeria_palustris: RNA-seq edited; sites not used
+RNA_Scheuchzeria_palustris	petB	petB_1	2	2	79094	79735	+			Scheuchzeria_palustris: RNA-seq edited; sites not used
+RNA_Scheuchzeria_palustris	petD	petD_1	1	2	79959	79966	+	cis		Scheuchzeria_palustris: RNA-seq edited; sites not used
+RNA_Scheuchzeria_palustris	petD	petD_1	2	2	80702	81179	+			Scheuchzeria_palustris: RNA-seq edited; sites not used
+RNA_Scheuchzeria_palustris	rpl16	rpl16_1	1	2	86129	86137	-	cis		Scheuchzeria_palustris: RNA-seq edited; sites not used
+RNA_Scheuchzeria_palustris	rpl16	rpl16_1	2	2	84692	85090	-			Scheuchzeria_palustris: RNA-seq edited; sites not used
+RNA_Scrophularia_umbrosa	petB	petB_1	1	2	75211	75216	+	cis		Scrophularia_umbrosa: RNA-seq edited; sites not used
+RNA_Scrophularia_umbrosa	petB	petB_1	2	2	75934	76575	+			Scrophularia_umbrosa: RNA-seq edited; sites not used
+RNA_Scrophularia_umbrosa	petD	petD_1	1	2	76753	76760	+	cis		Scrophularia_umbrosa: RNA-seq edited; sites not used
+RNA_Scrophularia_umbrosa	petD	petD_1	2	2	77495	77969	+			Scrophularia_umbrosa: RNA-seq edited; sites not used
+RNA_Solanum_crispum	petB	petB_1	1	2	77570	77575	+	cis		Solanum_crispum: RNA-seq edited; sites not used
+RNA_Solanum_crispum	petB	petB_1	2	2	78323	78964	+			Solanum_crispum: RNA-seq edited; sites not used
+RNA_Solanum_crispum	rpl16	rpl16_1	1	2	85045	85053	-	cis		Solanum_crispum: RNA-seq edited; sites not used
+RNA_Solanum_crispum	rpl16	rpl16_1	2	2	83629	84024	-			Solanum_crispum: RNA-seq edited; sites not used
+RNA_Spirodela_polyrhiza	petB	petB_1	1	2	79816	79821	+	cis		Spirodela_polyrhiza: RNA-seq edited; sites not used
+RNA_Spirodela_polyrhiza	petB	petB_1	2	2	80611	81252	+			Spirodela_polyrhiza: RNA-seq edited; sites not used
+RNA_Spirodela_polyrhiza	rpl16	rpl16_1	1	2	87811	87819	-	cis		Spirodela_polyrhiza: RNA-seq edited; sites not used
+RNA_Spirodela_polyrhiza	rpl16	rpl16_1	2	2	86154	86552	-			Spirodela_polyrhiza: RNA-seq edited; sites not used
+RNA_Suaeda_vera	petB	petB_1	1	2	72569	72574	+	cis		Suaeda_vera: RNA-seq edited; sites not used
+RNA_Suaeda_vera	petB	petB_1	2	2	73387	74028	+			Suaeda_vera: RNA-seq edited; sites not used
+RNA_Suaeda_vera	petD	petD_1	1	2	74233	74240	+	cis		Suaeda_vera: RNA-seq edited; sites not used
+RNA_Suaeda_vera	petD	petD_1	2	2	74993	75467	+			Suaeda_vera: RNA-seq edited; sites not used
+RNA_Suaeda_vera	rpl16	rpl16_1	1	2	80256	80264	-	cis		Suaeda_vera: RNA-seq edited; sites not used
+RNA_Suaeda_vera	rpl16	rpl16_1	2	2	78905	79303	-			Suaeda_vera: RNA-seq edited; sites not used
+RNA_Succisa_pratensis	petB	petB_1	1	2	81839	81844	+	cis		Succisa_pratensis: RNA-seq edited; sites not used
+RNA_Succisa_pratensis	petB	petB_1	2	2	82648	83289	+			Succisa_pratensis: RNA-seq edited; sites not used
+RNA_Succisa_pratensis	petD	petD_1	1	2	83483	83490	+	cis		Succisa_pratensis: RNA-seq edited; sites not used
+RNA_Succisa_pratensis	petD	petD_1	2	2	84239	84713	+			Succisa_pratensis: RNA-seq edited; sites not used
+RNA_Succisa_pratensis	rpl16	rpl16_1	1	2	89726	89734	-	cis		Succisa_pratensis: RNA-seq edited; sites not used
+RNA_Succisa_pratensis	rpl16	rpl16_1	2	2	88234	88632	-			Succisa_pratensis: RNA-seq edited; sites not used
+RNA_Tellima_grandiflora	petB	petB_1	1	2	76634	76639	+	cis		Tellima_grandiflora: RNA-seq edited
+RNA_Tellima_grandiflora	petB	petB_1	2	2	77453	78094	+			Tellima_grandiflora: RNA-seq edited
+RNA_Tellima_grandiflora	petD	petD_1	1	2	78288	78295	+	cis		Tellima_grandiflora: RNA-seq edited
+RNA_Tellima_grandiflora	petD	petD_1	2	2	78999	79473	+			Tellima_grandiflora: RNA-seq edited
+RNA_Tellima_grandiflora	rpl16	rpl16_1	1	2	84339	84347	-	cis		Tellima_grandiflora: RNA-seq edited
+RNA_Tellima_grandiflora	rpl16	rpl16_1	2	2	82915	83310	-			Tellima_grandiflora: RNA-seq edited
+RNA_Teucrium_chamaedrys	rpl16	rpl16_1	1	2	82333	82341	-	cis		Teucrium_chamaedrys: RNA-seq edited; sites not used
+RNA_Teucrium_chamaedrys	rpl16	rpl16_1	2	2	81075	81473	-			Teucrium_chamaedrys: RNA-seq edited; sites not used
+RNA_Trifolium_subterraneum	petB	petB_1	1	2	49404	49409	-	cis		Trifolium_subterraneum: RNA-seq edited
+RNA_Trifolium_subterraneum	petB	petB_1	2	2	47944	48585	-			Trifolium_subterraneum: RNA-seq edited
+RNA_Trifolium_subterraneum	petD	petD_1	1	2	47729	47736	-	cis		Trifolium_subterraneum: RNA-seq edited
+RNA_Trifolium_subterraneum	petD	petD_1	2	2	46535	47009	-			Trifolium_subterraneum: RNA-seq edited
+RNA_Trifolium_subterraneum	rpl16	rpl16_1	1	2	90025	90033	+	cis		Trifolium_subterraneum: RNA-seq edited
+RNA_Trifolium_subterraneum	rpl16	rpl16_1	2	2	91145	91543	+			Trifolium_subterraneum: RNA-seq edited
+RNA_Typha_angustifolia	petB	petB_1	1	2	79847	79852	+	cis		Typha_angustifolia: RNA-seq edited; sites not used
+RNA_Typha_angustifolia	petB	petB_1	2	2	80780	81421	+			Typha_angustifolia: RNA-seq edited; sites not used
+RNA_Typha_angustifolia	petD	petD_1	1	2	81614	81621	+	cis		Typha_angustifolia: RNA-seq edited; sites not used
+RNA_Typha_angustifolia	petD	petD_1	2	2	82363	82837	+			Typha_angustifolia: RNA-seq edited; sites not used
+RNA_Ulmus_procera	petB	petB_1	1	2	79177	79182	+	cis		Ulmus_procera: RNA-seq edited
+RNA_Ulmus_procera	petB	petB_1	2	2	79984	80625	+			Ulmus_procera: RNA-seq edited
+RNA_Ulmus_procera	petD	petD_1	1	2	80843	80850	+	cis		Ulmus_procera: RNA-seq edited
+RNA_Ulmus_procera	petD	petD_1	2	2	81567	82041	+			Ulmus_procera: RNA-seq edited
+RNA_Ulmus_procera	rpl16	rpl16_1	1	2	87040	87048	-	cis		Ulmus_procera: RNA-seq edited
+RNA_Ulmus_procera	rpl16	rpl16_1	2	2	85555	85953	-			Ulmus_procera: RNA-seq edited
+RNA_Urtica_dioica	petB	petB_1	1	2	70822	70827	+	cis		Urtica_dioica: RNA-seq edited; sites not used
+RNA_Urtica_dioica	petB	petB_1	2	2	71560	72201	+			Urtica_dioica: RNA-seq edited; sites not used
+RNA_Urtica_dioica	petD	petD_1	1	2	72414	72421	+	cis		Urtica_dioica: RNA-seq edited; sites not used
+RNA_Urtica_dioica	petD	petD_1	2	2	73145	73619	+			Urtica_dioica: RNA-seq edited; sites not used
+RNA_Urtica_dioica	rpl16	rpl16_1	1	2	78397	78405	-	cis		Urtica_dioica: RNA-seq edited; sites not used
+RNA_Urtica_dioica	rpl16	rpl16_1	2	2	77073	77471	-			Urtica_dioica: RNA-seq edited; sites not used
+RNA_Valeriana_pyrenaica	petB	petB_1	1	2	73300	73305	+	cis		Valeriana_pyrenaica: RNA-seq edited
+RNA_Valeriana_pyrenaica	petB	petB_1	2	2	74067	74708	+			Valeriana_pyrenaica: RNA-seq edited
+RNA_Valeriana_pyrenaica	petD	petD_1	1	2	74880	74887	+	cis		Valeriana_pyrenaica: RNA-seq edited
+RNA_Valeriana_pyrenaica	petD	petD_1	2	2	75625	76099	+			Valeriana_pyrenaica: RNA-seq edited
+RNA_Valeriana_pyrenaica	rpl16	rpl16_1	1	2	81157	81165	-	cis		Valeriana_pyrenaica: RNA-seq edited
+RNA_Valeriana_pyrenaica	rpl16	rpl16_1	2	2	79627	80025	-			Valeriana_pyrenaica: RNA-seq edited
+RNA_Valerianella_locusta	petB	petB_1	1	2	70993	70998	+	cis		Valerianella_locusta: RNA-seq edited; sites not used
+RNA_Valerianella_locusta	petB	petB_1	2	2	71817	72458	+			Valerianella_locusta: RNA-seq edited; sites not used
+RNA_Valerianella_locusta	petD	petD_1	1	2	72623	72630	+	cis		Valerianella_locusta: RNA-seq edited; sites not used
+RNA_Valerianella_locusta	petD	petD_1	2	2	73377	73851	+			Valerianella_locusta: RNA-seq edited; sites not used
+RNA_Valerianella_locusta	rpl16	rpl16_1	1	2	78823	78831	-	cis		Valerianella_locusta: RNA-seq edited; sites not used
+RNA_Valerianella_locusta	rpl16	rpl16_1	2	2	77367	77765	-			Valerianella_locusta: RNA-seq edited; sites not used
+RNA_Veronica_verna	petB	petB_1	1	2	72775	72780	+	cis		Veronica_verna: RNA-seq edited
+RNA_Veronica_verna	petB	petB_1	2	2	73515	74156	+			Veronica_verna: RNA-seq edited
+RNA_Veronica_verna	petD	petD_1	1	2	74345	74352	+	cis		Veronica_verna: RNA-seq edited
+RNA_Veronica_verna	petD	petD_1	2	2	75026	75500	+			Veronica_verna: RNA-seq edited
+RNA_Veronica_verna	rpl16	rpl16_1	1	2	80115	80123	-	cis		Veronica_verna: RNA-seq edited
+RNA_Veronica_verna	rpl16	rpl16_1	2	2	78978	79376	-			Veronica_verna: RNA-seq edited
+RNA_Vicia_sativa	petB	petB_1	1	2	61935	61940	+	cis		Vicia_sativa: RNA-seq edited
+RNA_Vicia_sativa	petB	petB_1	2	2	62752	63393	+			Vicia_sativa: RNA-seq edited
+RNA_Vicia_sativa	petD	petD_1	1	2	63590	63597	+	cis		Vicia_sativa: RNA-seq edited
+RNA_Vicia_sativa	petD	petD_1	2	2	64312	64786	+			Vicia_sativa: RNA-seq edited
+RNA_Vicia_sativa	rpl16	rpl16_1	1	2	70087	70095	-	cis		Vicia_sativa: RNA-seq edited
+RNA_Vicia_sativa	rpl16	rpl16_1	2	2	68613	69011	-			Vicia_sativa: RNA-seq edited
+RNA_Vinca_minor	petB	petB_1	1	2	76712	76717	+	cis		Vinca_minor: RNA-seq edited; sites not used
+RNA_Vinca_minor	petB	petB_1	2	2	77475	78116	+			Vinca_minor: RNA-seq edited; sites not used
+RNA_Vinca_minor	petD	petD_1	1	2	78304	78311	+	cis		Vinca_minor: RNA-seq edited; sites not used
+RNA_Vinca_minor	petD	petD_1	2	2	79030	79504	+			Vinca_minor: RNA-seq edited; sites not used
+RNA_Vinca_minor	rpl16	rpl16_1	1	2	84413	84421	-	cis		Vinca_minor: RNA-seq edited; sites not used
+RNA_Vinca_minor	rpl16	rpl16_1	2	2	82967	83365	-			Vinca_minor: RNA-seq edited; sites not used
+RNA_Viola_tricolor	petD	petD_1	1	2	76617	76624	+	cis		Viola_tricolor: RNA-seq edited; sites not used
+RNA_Viola_tricolor	petD	petD_1	2	2	77436	77910	+			Viola_tricolor: RNA-seq edited; sites not used
+RNA_Viola_tricolor	rpl16	rpl16_1	1	2	82682	82690	-	cis		Viola_tricolor: RNA-seq edited; sites not used
+RNA_Viola_tricolor	rpl16	rpl16_1	2	2	81186	81584	-			Viola_tricolor: RNA-seq edited; sites not used
+RNA_Viscum_album	petB	petB_1	1	2	65963	65968	+	cis		Viscum_album: RNA-seq edited; sites not used
+RNA_Viscum_album	petB	petB_1	2	2	66749	67390	+			Viscum_album: RNA-seq edited; sites not used
+RNA_Viscum_album	petD	petD_1	1	2	67560	67567	+	cis		Viscum_album: RNA-seq edited; sites not used
+RNA_Viscum_album	petD	petD_1	2	2	68307	68781	+			Viscum_album: RNA-seq edited; sites not used
+RNA_Viscum_album	rpl16	rpl16_1	1	2	73405	73413	-	cis		Viscum_album: RNA-seq edited; sites not used
+RNA_Viscum_album	rpl16	rpl16_1	2	2	71982	72416	-			Viscum_album: RNA-seq edited; sites not used
+RNA_Vitis_vinifera	petB	petB_1	1	2	80010	80015	+	cis		Vitis_vinifera: RNA-seq edited; sites not used
+RNA_Vitis_vinifera	petB	petB_1	2	2	80704	81345	+			Vitis_vinifera: RNA-seq edited; sites not used
+RNA_Vitis_vinifera	petD	petD_1	1	2	81534	81541	+	cis		Vitis_vinifera: RNA-seq edited; sites not used
+RNA_Vitis_vinifera	petD	petD_1	2	2	82276	82750	+			Vitis_vinifera: RNA-seq edited; sites not used
+RNA_Vitis_vinifera	rpl16	rpl16_1	1	2	87695	87703	-	cis		Vitis_vinifera: RNA-seq edited; sites not used
+RNA_Vitis_vinifera	rpl16	rpl16_1	2	2	86232	86630	-			Vitis_vinifera: RNA-seq edited; sites not used
+RNA_Xerophyllum_tenax	petB	petB_1	1	2	75730	75735	+	cis		Xerophyllum_tenax: RNA-seq edited; sites not used
+RNA_Xerophyllum_tenax	petB	petB_1	2	2	76692	77333	+			Xerophyllum_tenax: RNA-seq edited; sites not used
+RNA_Xerophyllum_tenax	petD	petD_1	1	2	77531	77538	+	cis		Xerophyllum_tenax: RNA-seq edited; sites not used
+RNA_Xerophyllum_tenax	petD	petD_1	2	2	78282	78756	+			Xerophyllum_tenax: RNA-seq edited; sites not used
+RNA_Xerophyllum_tenax	rpl16	rpl16_1	1	2	83594	83602	-	cis		Xerophyllum_tenax: RNA-seq edited; sites not used
+RNA_Xerophyllum_tenax	rpl16	rpl16_1	2	2	82210	82608	-			Xerophyllum_tenax: RNA-seq edited; sites not used

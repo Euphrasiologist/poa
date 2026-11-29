@@ -54,6 +54,33 @@ class Manifest(unittest.TestCase):
             rc.reconstruct(self.root, gene_calls=self.root / "nope.tsv")
 
 
+class PlastidTemplate(unittest.TestCase):
+    """A short-first-exon plastid gene (petB, petD, rpl16) is reconstructed on
+    the shared templates, but a lineage with plastid templates of its own
+    keeps it single-exon unless it has its own template for it."""
+
+    shared = {"petB": Path("shared/petB"), "atpF": Path("shared/atpF")}
+    own = {"fern": {"atpF": Path("fern/atpF")}, "moss": {"petB": Path("moss/petB")}}
+
+    def test_angiosperm_takes_the_shared_template(self):
+        self.assertEqual(rc.plastid_template(self.shared, self.own, "angiosperm", "petB"), Path("shared/petB"))
+
+    def test_own_lineage_without_one_keeps_it_single_exon(self):
+        self.assertIsNone(rc.plastid_template(self.shared, self.own, "fern", "petB"))
+        # (other genes still fall back to the shared set)
+        self.assertEqual(rc.plastid_template(self.shared, self.own, "horsetail", "atpF"), Path("shared/atpF"))
+
+    def test_own_template_wins(self):
+        self.assertEqual(rc.plastid_template(self.shared, self.own, "moss", "petB"), Path("moss/petB"))
+        self.assertEqual(rc.plastid_template(self.shared, self.own, "fern", "atpF"), Path("fern/atpF"))
+
+    def test_the_three_are_spliced(self):
+        from poa.pipeline.trans_splicing.reference_genes import PLASTID_SHORT_FIRST_EXON, PLASTID_SPLICED
+
+        self.assertEqual(PLASTID_SHORT_FIRST_EXON, ["petB", "petD", "rpl16"])
+        self.assertTrue(set(PLASTID_SHORT_FIRST_EXON) <= set(PLASTID_SPLICED))
+
+
 class JunctionPriors(unittest.TestCase):
     def test_counted_over_references_with_the_templates_exon_count(self):
         tmp = Path(tempfile.mkdtemp())

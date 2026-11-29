@@ -168,8 +168,15 @@ reported: an assembly indel (e.g. a miscounted homopolymer) or a real
 pseudogene, which poa can't tell apart - check it against the reads.
 Single-exon genes go through orfedit (>= 0.2.0); spliced genes - mito
 nad1/2/4/5/7, ccmFc, cox2, rpl2, rps3, rps10 and plastid atpF, clpP,
-ndhA, ndhB, rpl2, rpoC1, rps12, rps16, ycf3 - through transsplice
-(>= 0.3.0), which aligns the joined exons and names the exon.
+ndhA, ndhB, rpl2, rpoC1, rps12, rps16, ycf3, and with transsplice >= 0.3.5
+petB, petD and rpl16 - through transsplice (>= 0.3.0), which aligns the
+joined exons and names the exon. petB, petD and rpl16 begin with an exon of
+two or three codons, which transsplice looks for only within an intron's
+length of the next exon (their templates' `introns.tsv`: half the shortest
+to 1.5 times the longest intron of the 13 RefSeq plastomes). Where it finds
+none, the single-exon correction is written instead, and a lineage with
+plastid references of its own (fern, horsetail, clubmoss, moss, liverwort)
+keeps them single-exon genes on its own profiles.
 
 Each frameshift is a row of `tables/frameshifts.tsv` (single-exon) or
 `tables/reconstructed_frameshifts.tsv` (spliced, with the exon `slot`):

@@ -60,6 +60,7 @@ from poa.pipeline.trans_splicing.reference_genes import (
     GENES,
     LINEAGE_MITOGENOMES,
     LINEAGE_PLASTID,
+    PLASTID_SHORT_FIRST_EXON,
     PLASTID_SPLICED,
     mito_spliced,
     reference_dir,
@@ -176,11 +177,25 @@ def build_manifest(
         if not data_root.is_dir():
             continue
         rows += manifest_rows(sub, organelle, data_root, species_filter, lambda species, gene: (
-            plastid_own.get(lineage_of.get(species, default_lineage), {}).get(gene, plastid.get(gene))
+            plastid_template(plastid, plastid_own, lineage_of.get(species, default_lineage), gene)
             if organelle == "pltd"
             else templates[template_lineage(lineage_of.get(species, default_lineage))].get(gene)
         ))
     return rows
+
+
+def plastid_template(shared: dict, own: dict, lineage: str, gene: str) -> Path | None:
+    """The template a plastid gene of a `lineage` species is reconstructed
+    on: the lineage's own, else the shared one - except a short-first-exon
+    gene (PLASTID_SHORT_FIRST_EXON) of a lineage with plastid templates of
+    its own (LINEAGE_PLASTID), which stays a single-exon gene on the
+    lineage's editing profiles unless the lineage has a template for it."""
+    mine = own.get(lineage, {})
+    if gene in mine:
+        return mine[gene]
+    if gene in PLASTID_SHORT_FIRST_EXON and lineage in LINEAGE_PLASTID:
+        return None
+    return shared.get(gene)
 
 
 def manifest_rows(sub: pd.DataFrame, organelle: str, data_root: Path, species_filter: set | None, template_of) -> list:
@@ -212,6 +227,18 @@ def manifest_rows(sub: pd.DataFrame, organelle: str, data_root: Path, species_fi
             }
         )
     return rows
+
+
+def transsplice_version(transsplice: str) -> tuple[int, ...] | None:
+    out = subprocess.run([transsplice, "--version"], capture_output=True, text=True).stdout
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)", out)
+    return tuple(map(int, m.groups())) if m else None
+
+
+def supports_intron_bounds(transsplice: str) -> bool:
+    """transsplice >= 0.3.5 (a template's introns.tsv bounds its introns)."""
+    v = transsplice_version(transsplice)
+    return v is not None and v >= (0, 3, 5)
 
 
 def supports_frameshifts(transsplice: str) -> bool:
@@ -320,6 +347,15 @@ def reconstruct(
     default_lineage = lin.DEFAULT_LINEAGE if lineage == "auto" else lineage
 
     rows = build_manifest(root, calls, species, lineage_of, default_lineage, organelles)
+    # The short-first-exon plastid genes need a transsplice that bounds
+    # their intron (introns.tsv, 0.3.5); an older one places the 2-codon
+    # exon at any match within 5 kb, so they stay single-exon genes
+    if not supports_intron_bounds(transsplice) and any(r["gene"] in PLASTID_SHORT_FIRST_EXON for r in rows):
+        log.warning(
+            f"reconstruct: {transsplice} is older than 0.3.5 (intron bounds) - "
+            f"{', '.join(PLASTID_SHORT_FIRST_EXON)} stay single-exon genes"
+        )
+        rows = [r for r in rows if not (r["organelle"] == "pltd" and r["gene"] in PLASTID_SHORT_FIRST_EXON)]
     if not rows:
         raise StageError("empty manifest - nothing to reconstruct")
 

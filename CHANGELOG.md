@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+- Plastid petB, petD and rpl16 are spliced genes. Their first exon, 6-9
+  bp, was never in the model: poa corrected them as single-exon genes, and
+  on 53 RefSeq angiosperm plastomes outside its references (one per order)
+  placed none of the 141 first exons annotated (petB, petD and rpl16 every
+  exon placed: 1 of 161 -> 99). Their exon templates are built
+  from RNA-edited loci of 89-94 Darwin Tree of Life angiosperms, as the
+  other plastid spliced genes' are (`trans_splicing/reference/plastid/
+  raw_rna/`), and each bounds its intron (`introns.tsv`: half the shortest
+  to 1.5 times the longest in the 13 RefSeq plastomes), since a 2-codon
+  slot matches as well at any ATG-plus-codon within transsplice's 5 kb
+  search (exon 1 placed 1.4-4.8 kb from exon 2 without it). On those 53
+  plastomes, CDS with every exon placed 3,705 -> 3,803 of 4,469 (spliced
+  473 -> 572 of 744), exon 1 right in 37/50 petB, 42/45 petD and 42/42
+  rpl16 where annotated, and nothing else changes. Needs transsplice 0.3.5;
+  with an older one the three stay single-exon genes (a warning). A lineage
+  with plastid references of its own keeps them single-exon genes on its
+  own editing profiles (`reconstruct.plastid_template`).
+- `exon_profiles`: a plastid gene with no RNA-edited loci is built from the
+  RefSeq plastomes (it was skipped).
+
 ## 0.3.4
 
 Gene ends and copies: both inverted-repeat copies of a spliced plastid

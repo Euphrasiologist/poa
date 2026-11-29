@@ -55,6 +55,7 @@ from __future__ import annotations
 import argparse
 import csv
 import logging
+import math
 import os
 import subprocess
 from collections import Counter, defaultdict
@@ -73,6 +74,7 @@ from poa.pipeline.trans_splicing.reference_genes import (
     LINEAGE_MITOGENOMES,
     LINEAGE_PLASTOMES,
     LINEAGE_UNEDITED_MITOGENOMES,
+    PLASTID_SHORT_FIRST_EXON,
     PLASTID_SPLICED,
     PLASTOMES,
     reference_dir,
@@ -188,6 +190,17 @@ def load_junctions(*raw_dirs: Path) -> dict[tuple[str, str, str], dict]:
 LINEAGE_UNION_INTRONS = ("angiosperm",)
 NO_SITES_NOTE = "sites not used"
 JUNCTIONS_NAME = "junctions.tsv"
+# introns.tsv (transsplice >= 0.3.5): the bound of each cis intron, from
+# half the shortest to 1.5 times the longest in the RefSeq plastomes, for the
+# plastid genes whose first exon is a few codons (reference_genes.
+# PLASTID_SHORT_FIRST_EXON). A 2-codon slot matches as well at any
+# ATG-plus-codon within transsplice's 5 kb search: on 53 RefSeq plastomes
+# outside poa's references, petB's exon 1 was placed 1.4-4.2 kb from exon 2
+# in 48 of 50 and petD's 4.7-4.8 kb away in all 45, where the 13 references'
+# introns are 493-811 bp (and those of the 53, 0.7-0.8 kb; rpl16 0.5-1.2 kb).
+INTRONS_NAME = "introns.tsv"
+INTRON_BOUND_GENES = tuple(PLASTID_SHORT_FIRST_EXON)
+INTRON_BOUND_FRACTIONS = (0.5, 1.5)
 
 
 def junction_counts(
@@ -205,6 +218,46 @@ def junction_counts(
                 loci[(row["accession"], row["locus_tag"])][int(row["exon_num"])] = row["junction_to_next"]
     kinds = list(loci.values())
     return {n: (sum(x.get(n) == "cis" for x in kinds), sum(x.get(n) == "trans" for x in kinds)) for n in range(1, k)}
+
+
+def intron_lengths(sources: list[Path], keys: list[tuple[str, str, str]], k: int) -> dict[int, list[int]]:
+    """{exon N: the bp of each cis intron N -> N+1} over the loci `keys` with
+    `k` exons, from the junctions.tsv of each raw directory in `sources`."""
+    exons: dict[tuple[str, str, str], dict[int, dict]] = defaultdict(dict)
+    wanted = set(keys)
+    for raw_dir in sources:
+        with open(raw_dir / JUNCTIONS_NAME) as fh:
+            for row in csv.DictReader(fh, delimiter="\t"):
+                key = (row["accession"], row["gene"], row["locus_tag"])
+                if key in wanted and int(row["n_exons"]) == k:
+                    exons[key].setdefault(int(row["exon_num"]), row)
+    out: dict[int, list[int]] = defaultdict(list)
+    for ex in exons.values():
+        for n in range(1, k):
+            a, b = ex.get(n), ex.get(n + 1)
+            if a is None or b is None or a["junction_to_next"] != "cis" or a["strand"] != b["strand"]:
+                continue
+            length = int(b["start"]) - int(a["end"]) - 1 if a["strand"] != "-" else int(a["start"]) - int(b["end"]) - 1
+            if length > 0:
+                out[n].append(length)
+    return out
+
+
+def write_intron_bounds(
+    gene_dir: Path, gene: str, organelle: str, sources: list[Path], keys: list[tuple[str, str, str]], k: int
+) -> Path | None:
+    """Write gene_dir/introns.tsv (INTRON_BOUND_GENES, plastid) from the
+    introns of the loci `keys`; None (and no file) for any other gene, or
+    without two loci to bound an intron."""
+    out = gene_dir / INTRONS_NAME
+    lengths = intron_lengths(sources, keys, k) if organelle == "pltd" and gene in INTRON_BOUND_GENES and k > 1 else {}
+    lo_f, hi_f = INTRON_BOUND_FRACTIONS
+    lines = [f"{n}\t{int(min(v) * lo_f)}\t{math.ceil(max(v) * hi_f)}\n" for n, v in sorted(lengths.items()) if len(v) >= 2]
+    if not lines:
+        out.unlink(missing_ok=True)
+        return None
+    out.write_text("exon\tmin_bp\tmax_bp\n" + "".join(lines))
+    return out
 
 
 def write_junction_counts(
@@ -459,10 +512,12 @@ def build_exon_profiles(
     # of DToL angiosperms): built from those alone, slots cut from their
     # proteins. The RefSeq plastomes' proteins are the genomes' own
     # translations, and against templates of them 2 of 17 edits called in
-    # six angiosperms' spliced plastid genes were in their RNA.
-    if organelle == "pltd" and not own_plastid and (ref_dir / RNA_RAW_NAME).is_dir():
-        exclude = tuple(exclude) + tuple(PLASTOMES)
-        edited_proteins = True
+    # six angiosperms' spliced plastid genes were in their RNA. A gene with
+    # no RNA-edited loci yet (petB, petD and rpl16 before their first RNA
+    # build) is built from the RefSeq plastomes, slots from their
+    # translation.
+    rna_first = organelle == "pltd" and not own_plastid and (ref_dir / RNA_RAW_NAME).is_dir()
+    base_exclude, base_edited = tuple(exclude), edited_proteins
     profiles_dir = Path(out_dir) if out_dir else ref_dir / "profiles"
     work_dir = Path(work_root or os.getcwd()) / "analysis" / "trans_splicing" / "work"
     if organelle == "pltd":
@@ -474,6 +529,7 @@ def build_exon_profiles(
 
     raw = load_all_raw_data(*sources)
     junctions = load_junctions(*sources)
+    rna_genes = {key[1] for key in raw if key[0].startswith("RNA_") and key[0] not in base_exclude} if rna_first else set()
     organisms = {**PLASTOMES, **LINEAGE_PLASTOMES.get(lineage, {})} if organelle == "pltd" else LINEAGE_MITOGENOMES[lineage]
     mask = column_mask.load_mask(lineage) if use_mask and organelle == "mito" else {}
     gap_threshold = LINEAGE_GAP_THRESHOLD.get(lineage) if organelle == "mito" or own_plastid else None
@@ -483,6 +539,12 @@ def build_exon_profiles(
         slot_pseudocount = sharp
 
     for gene in genes:
+        if rna_first and gene in rna_genes:
+            exclude, edited_proteins = base_exclude + tuple(PLASTOMES), True
+        else:
+            exclude, edited_proteins = base_exclude, base_edited
+            if rna_first:
+                log.info(f"{gene}: no RNA-edited loci - built from the RefSeq plastomes")
         loci = [key for key in raw if key[1] == gene and key[0] not in exclude]
         included = [key for key in loci if not junctions.get(key, {}).get("excluded", False)]
         excluded = [key for key in loci if key not in included]
@@ -648,6 +710,13 @@ def build_exon_profiles(
                 f"min_self_score={min_score:.3f} -> {profile_path.name}"
             )
         write_junction_counts(gene_dir, gene, organelle, lineage, tuple(exclude))
+        # (from the curated RefSeq annotation, whatever the template is built
+        # from: RNA-derived loci are transsplice's own calls, a misplaced
+        # short exon among them included)
+        refseq = [key for key in raw if key[1] == gene and key[0] in PLASTOMES and not junctions.get(key, {}).get("excluded", False)]
+        bounds = write_intron_bounds(gene_dir, gene, organelle, [ref_dir / "raw"], refseq, k)
+        if bounds is not None:
+            log.info(f"{gene}: introns bounded ({bounds.read_text().splitlines()[1:]})")
 
     return profiles_dir
 

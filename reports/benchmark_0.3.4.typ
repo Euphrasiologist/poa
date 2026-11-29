@@ -1,9 +1,9 @@
 #import "@local/report:0.1.0": *
 // every table is read from data/bench034/, and the figures the prose quotes from data/bench034/numbers.typ; both are
-// written by build/bench034/make_report_data.py from the benchmark runs (build/bench034/README.md says how to rerun them)
+// written by build/bench034/make_report_data.py from the benchmark runs; the scripts are recorded in dev/benchmark/ (its README)
 #import "data/bench034/numbers.typ": *
 #show: report.with(
-  title: "poa 0.3.4 against PMGA",
+  title: "poa 0.3.4 against PMGA and PGA",
   subtitle: "Benchmarks of the 28 November 2026 release",
   abstract: [
     PMGA (Li et al. 2025) annotates angiosperm mitogenomes with MAKER against curated
@@ -17,10 +17,14 @@
     (#pmga-found% against #held-found%), while poa's calls are as often right against RefSeq
     and more often right against RNA-seq. poa ran #time-ratio times faster on one core, in a
     sixth of the memory, and in the two genomes tried it finds every plastid-derived gene
-    PMGA's second reference set adds. Beyond angiosperm mitochondria, where PMGA does not go, the same held-out tests give
-    poa's figures for plastids, ferns, horsetails and clubmosses, exon placement, gene ends
-    and frameshift detection; none of them moved by more than a point or two from the tools
-    of the week before, except where this release meant them to.
+    PMGA's second reference set adds. On plastids, against PGA on 53 RefSeq plastomes outside
+    poa's references, poa 0.3.4 places every exon in fewer coding sequences (#pp-all against
+    #pga2-all), ahead on spliced genes and behind on single-exon gene ends; making petB, petD
+    and rpl16 spliced genes, since, takes it to #pp2-all and level allowing for start and stop
+    choice. The same held-out tests give poa's figures for plastids, ferns, horsetails and
+    clubmosses, exon placement, gene ends and frameshift detection; none of them moved by more
+    than a point or two from the tools of the week before, except where this release meant
+    them to.
   ],
 )
 
@@ -182,10 +186,71 @@ in 20 stretches. In _Arabidopsis_, PMGA's second set adds nothing, while poa fin
 plastid protein genes, a median of a fifth of each, which is what a mitogenome's old
 insertions mostly are.
 
+= Plastid genes against PGA
+
+PMGA does not annotate plastids, so poa's plastid gene models were compared with PGA (Qu et
+al. 2019, _Plant Methods_ 15:50), a command-line annotator that carries a reference
+plastome's annotation over to the target by BLAST. Of the other plastid annotators, GeSeq is
+a web server only and CPGAVAS2's own site has lapsed; PGA runs locally. The test set is one
+RefSeq angiosperm plastome per order, 53 in all, each from a genus in none of poa's
+references and not in the Darwin Tree of Life dataset, so poa as shipped is in effect held
+out by genus; they hold 4,469 annotated protein-coding sequences. PGA was run with the
+_Amborella trichopoda_ reference it ships, which is how its authors annotated angiosperms,
+and again with a RefSeq plastome of another genus in the same family (44 genomes) or order
+(7). PGA names its temporary files from a set of characters that includes `$`, which the
+shell then expands in PGA's BLAST commands, so about one run in five silently returned an
+empty annotation (8 and 12 of the 53); every PGA figure here is from a copy with `$` taken
+out of that set and nothing else changed. Scoring is as for the mitochondrial genes, on
+each tool's final output (poa's GFF, so both copies of the inverted repeat count).
+
+#figure(
+  tsv-table(read("data/bench034/plastid.tsv")),
+  caption: [Plastid protein-gene models of 53 RefSeq angiosperm plastomes, one per order and
+  none of a genus in poa's references, against their annotation, as in @tab-structure;
+  one core each. The second row is poa with petB, petD and rpl16 made spliced genes, after
+  this test and not yet released (transsplice 0.3.5).],
+) <tab-plastid>
+
+On plastids PGA is ahead of poa 0.3.4 (@tab-plastid): every exon placed in #pga2-all coding
+sequences with a close reference and #pga1-all with _Amborella_'s, against poa's #pp-all. The
+two agree on most: #p-both are placed by both and #p-neither by neither (@tab-plastid-overlap).
+poa leads on spliced genes (#pp-spl of 744 against #pga2-spl and #pga1-spl): PGA never places
+the trans-spliced rps12 whole, which poa does in 79 of its 99 copies. PGA leads on
+single-exon genes, and the #p-pga-only coding sequences that only it places are of two kinds.
+#p-three-pga are petB, petD and rpl16, whose first exon of two or three codons poa 0.3.4 did
+not model at all, correcting them as single-exon genes. For #p-rest-ss of the other #p-rest
+poa's model is right once the choice of start codon and the stop are allowed for, so they
+are differences of convention more than errors, in ycf1, ycf2, rps19, accD, ndhF, rpoC2 and
+rpoA, where PGA copies its reference's ends. PGA takes #pga2-time a plastome to poa's
+#pp-time, and calls nothing for #pga1-nc (_Amborella_) or #pga2-nc (close reference) coding
+sequences, where poa calls every gene.
+
+#figure(
+  tsv-table(read("data/bench034/plastid_overlap.tsv")),
+  caption: [The same 4,469 coding sequences, by which of poa and PGA (close reference)
+  place every exon.],
+) <tab-plastid-overlap>
+
+Since this test poa makes petB, petD and rpl16 spliced genes (unreleased; it needs
+transsplice 0.3.5). Their exon templates are built from RNA-edited loci of 89 to 94 Darwin
+Tree of Life angiosperms, as the other plastid spliced genes' are, and each bounds its
+intron to between half the shortest and 1.5 times the longest intron of the 13 RefSeq
+plastomes in poa's references. Without the bound, the two-codon first exon
+matched as well at any ATG-plus-codon within transsplice's 5 kb search and landed 1.4 to 4.8
+kb from exon 2, where the introns are 0.5 to 1.2 kb. With it, the first exon is right in 121
+of the 137 genes annotated with two exons, none of which 0.3.4 placed, and nothing else on
+the 53 plastomes changes: every exon is placed in #pp2-all coding sequences (#pp2-spl
+spliced), level with PGA once start and stop choice is allowed (#pp2-ss against #pga1-ss),
+and CDS for CDS PGA alone places #p2-pga-only and poa alone #p2-poa-only
+(@tab-plastid-overlap). Held out on the 111 angiosperms with
+RNA-seq, the three genes' edits are found as they were (49% of the RNA's sites, 124 of 125
+calls right). Of the rest, petB's first exon still goes about 130 bp too far in eight
+genomes, and ten rpl16 and eight petD records are annotated without their first exon.
+
 = Beyond angiosperm mitochondria
 
-PMGA annotates angiosperm mitochondria and nothing else. The rest is poa on its own, tested
-the same ways and with the same tools.
+PMGA annotates angiosperm mitochondria and nothing else, and PGA plastids. The rest is poa
+on its own, tested the same ways and with the same tools.
 
 == Angiosperms with RNA-seq, both organelles
 
@@ -281,9 +346,17 @@ PMGA, with its lead in spliced genes, while PMGA has more ends exact to the base
 Deepred-mt finds a few more of the edits RefSeq annotates and can call silent ones; poa's
 calls are as often right against RefSeq and more often right against RNA-seq, and poa gives
 the edited protein, which PMGA does not. poa is an order of magnitude faster and lighter,
-and in the two genomes tried finds every plastid-derived gene PMGA's second set does. Beyond angiosperm mitochondria
-poa is the only one of the two that runs, and its held-out figures there, in plastids and in
-the fern, horsetail and clubmoss lineages, are where its other tests put them.
+and in the two genomes tried finds every plastid-derived gene PMGA's second set does.
+
+On plastids PGA is ahead of poa 0.3.4, by #pga2-all against #pp-all coding sequences with
+every exon placed. Most of the gap was three genes whose first exon poa did not model; with
+them spliced (unreleased) PGA alone places #p2-pga-only coding sequences and poa alone
+#p2-poa-only. poa is ahead on spliced genes, where PGA never gets rps12 whole, and behind on
+where single-exon genes start and stop, which is largely convention. PGA is more than twice
+as fast on a plastome; poa also corrects editing and reports frameshifts, which PGA does
+not. Beyond angiosperms PMGA does not run and PGA needs an annotated plastome of the group
+to start from, while poa has references of its own for ferns, horsetails, clubmosses, mosses
+and liverworts; its held-out figures in the first three are where its other tests put them.
 
 #note(title: "Caveats")[
   Ten RefSeq genomes and five assemblies with RNA are a small test, though poa's held-out
@@ -294,6 +367,8 @@ the fern, horsetail and clubmoss lineages, are where its other tests put them.
   the two differ the reads show a difference that is not an edit. The held-out harness runs
   poa's editing stage and transsplice on gene calls from earlier poa runs, not `poa run`
   itself. PMGA's supplement was not read, its web server may behave differently from the
-  container, and its editing step was run outside the container's own driver. Mosses and
+  container, and its editing step was run outside the container's own driver. Of the 53
+  RefSeq plastomes, 47 do not say how they were annotated; records made by a transfer tool
+  like PGA, GeSeq or CPGAVAS2 would favour PGA's conventions for gene ends. Mosses and
   liverworts were not measured again for this release.
 ]

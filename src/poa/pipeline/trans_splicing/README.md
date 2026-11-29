@@ -94,8 +94,14 @@ structural. Cis vs trans is a per-species, per-junction *output label*
    are the edited ones only: the 14 RefSeq mitogenomes annotated edited,
    and genes of DToL angiosperms with the editing their own RNA-seq shows
    applied (`reference/raw_rna/`; the plastid templates from
-   `reference/plastid/raw_rna/` alone). Slot profiles are cut from the
-   protein, as for fern. Where loci differ in which introns they have
+   `reference/plastid/raw_rna/` alone, or, for a gene with no loci there,
+   the RefSeq plastomes). Slot profiles are cut from the protein, as for
+   fern. Plastid petB, petD and rpl16, whose first exon is 2-3 codons, also
+   get `introns.tsv` (transsplice >= 0.3.5), bounding their intron to half
+   the shortest to 1.5 times the longest of the RefSeq plastomes'; their
+   RNA-edited loci (2026-11-29) were read from runs on interim RefSeq-built
+   templates (`dev/benchmark/pltd_spliced/`: `seed.sh`, `install_rna.sh`, which runs
+   `dev/rna_editome/rna_refs.py` and installs those three genes alone). Where loci differ in which introns they have
    (cox2 has two intron positions; Nymphaea has both, beet the first,
    Arabidopsis the second, legumes neither), the slots are those of the
    full set and every locus is cut to it, at the homologous codon where
