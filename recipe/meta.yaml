@@ -9,7 +9,7 @@ package:
 
 source:
   url: https://github.com/Euphrasiologist/poa/archive/refs/tags/{{ version }}.tar.gz
-  sha256: 74115d4eafcdff032c53888ae0049cab26b68d2182db22f072b3088cb7a51d17
+  sha256: 0b03bda81d4304a2a39388847834174d9e67904e7372b74d6401628b33d40ef9
 
 build:
   number: 0
