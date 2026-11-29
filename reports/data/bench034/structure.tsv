@@ -1,0 +1,5 @@
+	exons placed (of 566)	spliced CDS (of 88)	single-exon CDS (of 245)	all CDS (of 333)	allowing start/stop choice	exact to the base	not called
+PMGA (dataset 1)	497	69	200	269	292	258	3
+poa 0.3.4, references as shipped	509	76	203	279	304	250	5
+poa 0.3.4, genus held out	506	76	200	276	298	247	5
+poa, 24 November, genus held out	503	73	200	273	295	247	5

@@ -1,0 +1,4 @@
+	exons placed (of 1,098)	spliced CDS (of 171)	single-exon CDS (of 484)	all CDS (of 655)	allowing start/stop choice	exact to the base	edits found	calls right
+poa 0.3.4, references as shipped	979	144	399	543	587	491	90%	87%
+poa 0.3.4, genus held out	975	143	396	539	582	487	89%	87%
+poa, 24 November, genus held out	972	140	396	536	579	487	89%	87%

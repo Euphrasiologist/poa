@@ -3,7 +3,7 @@ annotated proteins are the RNA-edited ones, against those proteins. SOURCE is po
 Per annotated CDS (canonical mito genes): the tool's protein of that gene nearest in length; identical or not; and, where
 the lengths agree, the residues RNA editing changes (annotated protein != genomic translation): how many the tool has
 (edits found), and how many other residues differ (wrong residues). Writes pilot/LABEL.prot.tsv."""
-import sys, warnings
+import re, sys, warnings
 from pathlib import Path
 import pandas as pd
 warnings.simplefilter("ignore")
@@ -24,7 +24,7 @@ def poa_proteins(name):
     return out
 def pmga_proteins(name):
     n = name.replace("_refseq", ""); out = []
-    for rec in SeqIO.parse(R / "build/pmga" / where / n / f"{n}.Protein.fasta", "fasta"): out.append((norm(rec.id.split("_[")[0]), str(rec.seq).rstrip("*")))
+    for rec in SeqIO.parse(R / "build/pmga" / where / n / f"{n}.Protein.fasta", "fasta"): out.append((norm(re.split(r"_(?:\[|join\{)", rec.id)[0]), str(rec.seq).rstrip("*")))  # spliced: gene_join{[a:b](+),...}
     return out
 for name in names:
     try: prots = poa_proteins(name) if kind == "poa" else pmga_proteins(name)

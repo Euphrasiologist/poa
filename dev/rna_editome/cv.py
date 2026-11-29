@@ -77,7 +77,26 @@ for grp, sps in groups.items():
             if v is not None: cmd += [opt, str(v)]
         if NOVEL: cmd += ["--novel-edit-penalty", str(NOVEL)]
         if KNOWN: cmd += ["--known-edit-penalty", str(KNOWN)]
+        TJP = getattr(rc, "DEFAULT_TRANS_JUNCTION_PENALTY", 0)  # as poa's reconstruct (0.3.2+)
+        if TJP > 0: cmd += ["--trans-junction-penalty", str(TJP)]
         if rows: subprocess.run(cmd, check=True, stderr=subprocess.DEVNULL)
+        if rows and hasattr(rc, "truncated_forms"):
+            # as poa's reconstruct (0.3.4): a gene of TRUNCATED_FORMS (mito rpl2) with a frame change in its short form's
+            # exon is reconstructed again in one reading frame, and taken if complete with that exon short enough
+            def run_batch(key, group_rows, t, in_frame=False, base=cmd):
+                c = list(base); m = W / f"{sp}.ts{t}.tsv"; rc.write_manifest(group_rows, m); o = {n: W / f"{sp}{t}.{n}.tsv" for n in rc.OUT_NAMES}
+                c[c.index("--manifest") + 1] = str(m)
+                for n, opt in (("reconstructed_genes", "--genes-out"), ("reconstructed_exons", "--exons-out"), ("reconstructed_junctions", "--junctions-out"), ("reconstructed_edits", "--edits-out")):
+                    c[c.index(opt) + 1] = str(o[n])
+                c[c.index("--frameshift-penalty") + 1] = "inf"
+                for opt in ("--frameshifts-out", "--internal-stop-penalty"):
+                    i = c.index(opt); del c[i:i + 2]
+                pd.DataFrame(columns=rc.FRAMESHIFT_COLUMNS).to_csv(o["reconstructed_frameshifts"], sep="\t", index=False)
+                subprocess.run(c, check=True, stderr=subprocess.DEVNULL)
+                return {n: pd.read_csv(o[n], sep="\t", dtype=str) for n in rc.OUT_NAMES}
+            tabs = {n: pd.read_csv(outs[n], sep="\t", dtype=str) for n in rc.OUT_NAMES}
+            if rc.truncated_forms(tabs, [(None, rows)], run_batch):
+                for n in rc.OUT_NAMES: tabs[n].to_csv(outs[n], sep="\t", index=False)
         if plastid:
             # plastid spliced genes on the held-out plastid templates: a run of their own (no junction slide), tables appended
             pf = str(sorted((D / "plastid" / sp).glob("*.pltd.ctg.fasta"))[0]); pl = calls[calls.organelle == "pltd"]
@@ -91,8 +110,12 @@ for grp, sps in groups.items():
                     "--internal-stop-penalty", str(scan.DEFAULT_INTERNAL_STOP_PENALTY)]
             for opt, v in (("--stop-edit-penalty", lin.stop_edit_penalty(lineage)), ("--reverse-edit-penalty", None if NOREV else lin.reverse_edit_penalty(lineage))):
                 if v is not None: pcmd += [opt, str(v)]
+            # as poa's reconstruct: no plastid stop read through in the profile's last columns (transsplice >= 0.3.4)
+            if lin.stop_edit_penalty(lineage) is not None and scan.supports_option(transsplice, "--stop-edit-end-margin"):
+                pcmd += ["--stop-edit-end-margin", str(scan.PLASTID_STOP_EDIT_END_MARGIN)]
             if PNOVEL: pcmd += ["--novel-edit-penalty", str(PNOVEL)]
             if PKNOWN: pcmd += ["--known-edit-penalty", str(PKNOWN)]
+            if TJP > 0: pcmd += ["--trans-junction-penalty", str(TJP)]
             subprocess.run(pcmd, check=True, stderr=subprocess.DEVNULL)
             for n in rc.OUT_NAMES: pd.concat([pd.read_csv(outs[n], sep="\t", dtype=str), pd.read_csv(pouts[n], sep="\t", dtype=str)]).to_csv(outs[n], sep="\t", index=False)
         # single-exon genes on the held-out profiles (not the lineage's spliced ones)
@@ -106,8 +129,9 @@ for grp, sps in groups.items():
             prows = [dict(species=sp, organelle="pltd", gene=scan.copy_label(r.gene, r.contig_id, int(r.start), int(r.end)), fasta=pf, profile=str(ped / f"{r.gene}.pssm"),
                           contig=r.contig_id, start=int(r.start), end=int(r.end), strand=r.strand) for r in ph.itertuples()]
             pres = scan.run_orfedit(orfedit, prows, sp + ".pltd", W, 2, scan.DEFAULT_FLANK, PEDITP or EDITP, scan.DEFAULT_FRAMESHIFT_PENALTY,
-                                    stop_edit_penalty=lin.stop_edit_penalty(lineage), reverse_edit_penalty=None if NOREV else lin.reverse_edit_penalty(lineage), novel_edit_penalty=PNOVEL, known_edit_penalty=PKNOWN)
+                                    stop_edit_penalty=lin.stop_edit_penalty(lineage), reverse_edit_penalty=None if NOREV else lin.reverse_edit_penalty(lineage), novel_edit_penalty=PNOVEL, known_edit_penalty=PKNOWN,
+                                    edited_stop=lin.edited_stop_genes(lineage))
             res = tuple(pd.concat([a, b], ignore_index=True) for a, b in zip(res, pres))
         for df, name in zip(res, ("edited_gene_calls", "predicted_edits", "frameshifts")): df.to_csv(out / f"{name}.tsv", sep="\t", index=False)
         print(f"{grp} {sp}: held out {len(excl)} reference species; {len(rows)} spliced-gene hits, {len(erows)} single-exon copies", flush=True)
-    shutil.rmtree(W, ignore_errors=True)
+    if not os.environ.get("CV_KEEP"): shutil.rmtree(W, ignore_errors=True)  # CV_KEEP=1 keeps it, for a look

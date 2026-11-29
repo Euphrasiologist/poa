@@ -1,0 +1,5 @@
+	annotated CDS	protein identical	same length	edited residues in those	edits applied	other residues differing	not called
+PMGA (dataset 1)	153	11	124	1246	0	3	1
+poa 0.3.4, references as shipped	153	30	74	746	691	131	1
+poa 0.3.4, genus held out	153	30	74	746	691	131	1
+poa, 24 November, genus held out	153	30	74	746	691	131	1

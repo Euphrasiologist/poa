@@ -1,0 +1,4 @@
+	PMGA, median (range)	poa, median (range)	PMGA, peak memory	poa, peak memory	total, PMGA / poa
+ten RefSeq mitogenomes	8.0 min (4.4 min to 12.9 min)	38 s (32 s to 51 s)	2.6 GB	0.4 GB	87 / 7 min
+twelve Darwin Tree of Life assemblies	10.8 min (5.1 min to 26.2 min)	52 s (34 s to 1.8 min)	2.6 GB	0.4 GB	146 / 11 min
+all 22	9.5 min (4.4 min to 26.2 min)	45 s (32 s to 1.8 min)	2.6 GB	0.4 GB	233 / 17 min

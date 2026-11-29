@@ -1,0 +1,17 @@
+	24 November	0.3.4
+mitochondrial single-exon genes: aligned end to end (of 1,433)	1,176	1,176
+... C-to-U sites in the RNA found	77% (of 15,200)	77% (of 15,200)
+... the same, 69 species whose reads are the assembly's own	78% (of 12,940)	78% (of 12,940)
+... edit calls in the RNA	97% (11,691 of 12,023)	97% (11,691 of 12,023)
+mitochondrial spliced genes: aligned end to end (of 433)	426	426
+... C-to-U sites in the RNA found	80% (of 8,898)	80% (of 8,909)
+... the same, 58 species whose reads are the assembly's own	80% (of 7,874)	80% (of 7,883)
+... edit calls in the RNA	98% (7,131 of 7,265)	98% (7,140 of 7,274)
+plastid single-exon genes: aligned end to end (of 4,561)	4,044	4,044
+... C-to-U sites in the RNA found	42% (of 3,609)	42% (of 3,609)
+... the same, 32 species whose reads are the assembly's own	75% (of 827)	75% (of 827)
+... edit calls in the RNA	93% (1,520 of 1,632)	93% (1,520 of 1,632)
+plastid spliced genes: aligned end to end (of 661)	655	655
+... C-to-U sites in the RNA found	63% (of 1,339)	63% (of 1,339)
+... the same, 32 species whose reads are the assembly's own	76% (of 493)	76% (of 493)
+... edit calls in the RNA	94% (840 of 895)	94% (841 of 896)

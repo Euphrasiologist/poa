@@ -1,0 +1,5 @@
+	edited codons	found	found %	calls in annotated CDS	calls right	right %
+PMGA (dataset 1)	1483	1379	93	1612	1422	88
+poa 0.3.4, references as shipped	1483	1312	88	1487	1325	89
+poa 0.3.4, genus held out	1483	1311	88	1487	1323	89
+poa, 24 November, genus held out	1483	1311	88	1484	1323	89

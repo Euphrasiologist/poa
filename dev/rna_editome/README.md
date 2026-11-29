@@ -91,6 +91,11 @@ reads instead of correcting a call:
   references, summed over the genes every one of them has.
 - `edit_score.py` - predicted edits against the edits a GenBank record's
   annotation applies, codon by codon.
+- `cv.py` follows poa 0.3.4 (2026-11-28): the fern plastid stop margin and
+  `--edited-stop`, the trans-junction cost, and rpl2's second, in-frame pass
+  (`reconstruct.truncated_forms`); `CV_KEEP=1` keeps its work directory. It is
+  the harness behind `reports/benchmark_0.3.4`, whose runs
+  `build/bench034/README.md` lists.
 - `cv_sites.sh`, `site_score.sh` - the held-out runs behind the figures in
   the README (angiosperms, genus held out, at given edit costs) and their
   scoring; `heldout_table.py` makes the table of

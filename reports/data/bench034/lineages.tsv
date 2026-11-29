@@ -1,0 +1,13 @@
+lineage	genes	with RNA over 90%	aligned 99%	RNA edits	found %	right %	past a never-edited stop
+fern	mitochondrial single-exon	247	230	7,473	82	97	
+fern	mitochondrial spliced	116	113	8,680	84	98	
+fern	plastid single-exon	614	577	3,714	81	81	4
+fern	plastid spliced	94	94	1,053	77	84	0
+horsetail	mitochondrial single-exon	100	95	1,111	80	96	
+horsetail	mitochondrial spliced	28	27	513	79	99	
+horsetail	plastid single-exon	500	455	180	3	9	0
+horsetail	plastid spliced	71	71	43	12	31	0
+clubmoss	mitochondrial single-exon	13	12	32	81	70	
+clubmoss	mitochondrial spliced	3	3	38	100	100	
+clubmoss	plastid single-exon	87	77	285	79	60	2
+clubmoss	plastid spliced	9	9	22	77	77	0

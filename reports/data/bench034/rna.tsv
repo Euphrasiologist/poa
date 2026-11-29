@@ -1,0 +1,5 @@
+	genes with RNA over 90% of the CDS	CDS reads cleanly once edited	introns the RNA shows	of them predicted	edits in the RNA	edits called	calls in the RNA	found %	right %
+PMGA with Deepred-mt	56	54	64	36	492	445	412	84	93
+poa 0.3.4, references as shipped	57	56	64	34	476	387	378	79	98
+poa 0.3.4, genus held out	55	54	64	34	473	387	378	80	98
+poa, 24 November, genus held out	55	54	64	34	473	387	378	80	98

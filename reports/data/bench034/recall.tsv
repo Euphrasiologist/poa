@@ -1,0 +1,4 @@
+	1-bp indels planted	found	found %	before 0.3.4	other calls in the planted genes
+single-exon genes	1500	1424	94.9%	94.9%	101
+mitochondrial spliced genes	768	697	90.8%	90.8%	31
+plastid spliced genes	894	707	79.1%	79.1%	14
