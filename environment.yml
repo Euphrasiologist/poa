@@ -45,6 +45,6 @@ dependencies:
   # this project's own tools
   - gfatk=0.7.0
   - orfedit=0.2.2
-  - transsplice=0.3.4
+  - transsplice=0.3.5
 
   - pip

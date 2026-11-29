@@ -1,6 +1,15 @@
 # Changelog
 
-## Unreleased
+## 0.3.5
+
+Plastid petB, petD and rpl16 are spliced genes, with their first exon of
+two or three codons, which poa had never modelled. Their templates bound
+their intron, which transsplice 0.3.5 reads. On 53 RefSeq angiosperm
+plastomes outside poa's references, CDS with every exon placed 3,705 ->
+3,803 of 4,469; against PGA's 3,848, and level with it allowing for start
+and stop choice (`reports/benchmark_0.3.4`, section 7). Needs transsplice
+0.3.5 (`environment.yml`, `install.sh`); with an older one the three stay
+single-exon genes and poa says so.
 
 - Plastid petB, petD and rpl16 are spliced genes. Their first exon, 6-9
   bp, was never in the model: poa corrected them as single-exon genes, and

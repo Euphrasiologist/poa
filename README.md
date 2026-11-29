@@ -22,10 +22,10 @@ poa check           # every tool found, oatkDB databases ready
 
 `environment.yml` pins every external tool from bioconda/conda-forge,
 including this project's own `gfatk` 0.7.0, `orfedit` 0.2.2 and
-`transsplice` 0.3.4, built for linux-64, linux-aarch64 and macOS (Intel and
+`transsplice` 0.3.5, built for linux-64, linux-aarch64 and macOS (Intel and
 Apple silicon). To build those three from source instead, remove them from
 `environment.yml` and run `./install.sh` (cargo); do that too while
-bioconda does not have them yet (on 2026-11-28 it had gfatk 0.6.3, orfedit
+bioconda does not have them yet (on 2026-11-29 it had gfatk 0.6.3, orfedit
 0.2.1 and transsplice 0.3.3; its bot follows each release within a day or
 so, then a review). All three are on crates.io, and gfatk's GitHub release
 has a Linux binary. On bioconda poa is called

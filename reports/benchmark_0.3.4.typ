@@ -20,7 +20,7 @@
     PMGA's second reference set adds. On plastids, against PGA on 53 RefSeq plastomes outside
     poa's references, poa 0.3.4 places every exon in fewer coding sequences (#pp-all against
     #pga2-all), ahead on spliced genes and behind on single-exon gene ends; making petB, petD
-    and rpl16 spliced genes, since, takes it to #pp2-all and level allowing for start and stop
+    and rpl16 spliced genes, in poa 0.3.5, takes it to #pp2-all and level allowing for start and stop
     choice. The same held-out tests give poa's figures for plastids, ferns, horsetails and
     clubmosses, exon placement, gene ends and frameshift detection; none of them moved by more
     than a point or two from the tools of the week before, except where this release meant
@@ -207,8 +207,8 @@ each tool's final output (poa's GFF, so both copies of the inverted repeat count
   tsv-table(read("data/bench034/plastid.tsv")),
   caption: [Plastid protein-gene models of 53 RefSeq angiosperm plastomes, one per order and
   none of a genus in poa's references, against their annotation, as in @tab-structure;
-  one core each. The second row is poa with petB, petD and rpl16 made spliced genes, after
-  this test and not yet released (transsplice 0.3.5).],
+  one core each. The second row is poa 0.3.5, with petB, petD and rpl16 made spliced genes
+  after this test (transsplice 0.3.5).],
 ) <tab-plastid>
 
 On plastids PGA is ahead of poa 0.3.4 (@tab-plastid): every exon placed in #pga2-all coding
@@ -231,8 +231,8 @@ sequences, where poa calls every gene.
   place every exon.],
 ) <tab-plastid-overlap>
 
-Since this test poa makes petB, petD and rpl16 spliced genes (unreleased; it needs
-transsplice 0.3.5). Their exon templates are built from RNA-edited loci of 89 to 94 Darwin
+Since this test, in poa 0.3.5 (29 November, with transsplice 0.3.5), petB, petD and rpl16
+are spliced genes. Their exon templates are built from RNA-edited loci of 89 to 94 Darwin
 Tree of Life angiosperms, as the other plastid spliced genes' are, and each bounds its
 intron to between half the shortest and 1.5 times the longest intron of the 13 RefSeq
 plastomes in poa's references. Without the bound, the two-codon first exon
@@ -350,7 +350,7 @@ and in the two genomes tried finds every plastid-derived gene PMGA's second set 
 
 On plastids PGA is ahead of poa 0.3.4, by #pga2-all against #pp-all coding sequences with
 every exon placed. Most of the gap was three genes whose first exon poa did not model; with
-them spliced (unreleased) PGA alone places #p2-pga-only coding sequences and poa alone
+them spliced (poa 0.3.5) PGA alone places #p2-pga-only coding sequences and poa alone
 #p2-poa-only. poa is ahead on spliced genes, where PGA never gets rps12 whole, and behind on
 where single-exon genes start and stop, which is largely convention. PGA is more than twice
 as fast on a plastome; poa also corrects editing and reports frameshifts, which PGA does

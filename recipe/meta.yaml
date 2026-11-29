@@ -1,7 +1,7 @@
 # On bioconda this is plant-organelle-annotator: the name `poa` there is
 # the POA v2 aligner. The command it installs is still `poa`.
 {% set name = "plant-organelle-annotator" %}
-{% set version = "0.3.4" %}
+{% set version = "0.3.5" %}
 
 package:
   name: {{ name }}
@@ -36,7 +36,7 @@ requirements:
     - trnascan-se >=2.0.12
     - blast >=2.15   # poa run --cross-align
     - orfedit >=0.2.2
-    - transsplice >=0.3.4
+    - transsplice >=0.3.5
     # dataset-scale stages (QC, linearize); mafft and graphaligner are left
     # out because bioconda lacks builds for some platforms - poa check
     # lists them as optional

@@ -1,5 +1,5 @@
 	CDS, every exon placed	spliced (of 744)	single-exon (of 3,725)	allowing start/stop choice	exact to the base	not called	median time
 poa 0.3.4	3705	473	3232	4084	3526	0	41 s
-poa, petB/petD/rpl16 spliced (unreleased)	3803	572	3231	4190	3620	0	43 s
+poa 0.3.5 (petB/petD/rpl16 spliced)	3803	572	3231	4190	3620	0	43 s
 PGA, Amborella reference	3843	455	3388	4188	3709	10	18 s
 PGA, close reference	3848	461	3387	4105	3739	78	17 s

@@ -227,9 +227,9 @@ if rec.exists():
 PB = R / "build/pltd_bench"
 if (PB / "summary.tsv").exists():
     S2 = pd.read_csv(PB / "summary.tsv", sep="\t"); S2 = S2.rename(columns={S2.columns[0]: ""})
-    S2[""] = S2[""].replace({"poa, petB/petD/rpl16 spliced": "poa, petB/petD/rpl16 spliced (unreleased)", "PGA, Amborella": "PGA, Amborella reference"})
+    S2[""] = S2[""].replace({"poa, petB/petD/rpl16 spliced": "poa 0.3.5 (petB/petD/rpl16 spliced)", "PGA, Amborella": "PGA, Amborella reference"})
     save("plastid", S2)
-    for key, label in (("pp", "poa 0.3.4"), ("pp2", "poa, petB/petD/rpl16 spliced (unreleased)"), ("pga1", "PGA, Amborella reference"), ("pga2", "PGA, close reference")):
+    for key, label in (("pp", "poa 0.3.4"), ("pp2", "poa 0.3.5 (petB/petD/rpl16 spliced)"), ("pga1", "PGA, Amborella reference"), ("pga2", "PGA, close reference")):
         r = S2[S2[""] == label].iloc[0]
         NUM.update({f"{key}_all": f"{int(r['CDS, every exon placed']):,}", f"{key}_spl": int(r["spliced (of 744)"]), f"{key}_single": f"{int(r['single-exon (of 3,725)']):,}",
                     f"{key}_ss": f"{int(r['allowing start/stop choice']):,}", f"{key}_exact": f"{int(r['exact to the base']):,}", f"{key}_nc": int(r["not called"]),
@@ -252,7 +252,7 @@ if (PB / "summary.tsv").exists():
     NUM.update(p_three_cds=len(t0), p_three_two=int((t0.n_exons == 2).sum()), p_three_before=int(t0["all"].sum()), p_three_after=int(t1["all"].sum()))
     ov = pd.DataFrame([
         {"": "poa 0.3.4", "placed by both": NUM["p_both"], "poa only": NUM["p_poa_only"], "PGA only": NUM["p_pga_only"], "by neither": NUM["p_neither"]},
-        {"": "poa, three genes spliced", "placed by both": NUM["p2_both"], "poa only": NUM["p2_poa_only"], "PGA only": NUM["p2_pga_only"],
+        {"": "poa 0.3.5", "placed by both": NUM["p2_both"], "poa only": NUM["p2_poa_only"], "PGA only": NUM["p2_pga_only"],
          "by neither": int((~m2.all_x & ~m2.all_y).sum())}])
     save("plastid_overlap", ov)
 
