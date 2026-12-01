@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- `environment.yml` pins graphaligner 1.0.17: 1.0.20 needs a protobuf
+  built for python <= 3.9, and the environment did not solve with it.
+- `install.sh` installs gfatk, orfedit and transsplice into the active
+  conda environment (`cargo install --root $CONDA_PREFIX`), else
+  `~/.cargo/bin` as before.
+- README: install steps that work while bioconda lacks those three (an
+  environment without them, Rust >= 1.85 from rustup, `install.sh`),
+  tested from a fresh clone on Linux x86-64 through `poa check` and a run.
+
 ## 0.3.5
 
 Plastid petB, petD and rpl16 are spliced genes, with their first exon of

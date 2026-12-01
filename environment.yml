@@ -39,8 +39,10 @@ dependencies:
   - seqkit=2.10.0
   - gfatools=0.5
 
-  # linearize: read-evidence resolution (gfatk resolve)
-  - graphaligner=1.0.20
+  # linearize: read-evidence resolution (gfatk resolve). 1.0.20 needs a
+  # protobuf built for python <= 3.9 and does not solve here; 1.0.17 is the
+  # newest that does (2026-11-30)
+  - graphaligner=1.0.17
 
   # this project's own tools
   - gfatk=0.7.0

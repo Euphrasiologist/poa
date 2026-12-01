@@ -13,22 +13,51 @@ It grew out of a need to annotate over 300 mitogenomes for a recent
 
 ## Install
 
+Bioconda doesn't yet have poa's own Rust tools at the versions it needs
+(gfatk 0.7.0, orfedit 0.2.2, transsplice 0.3.5; on 2026-12-01 it had 0.6.3,
+0.2.1 and 0.3.3, with the updates awaiting review), so for now these come
+from crates.io and everything else from conda-forge and bioconda:
+
 ```bash
-mamba env create -f environment.yml
+git clone https://github.com/Euphrasiologist/poa.git
+cd poa
+
+# 1. Every other tool, from conda-forge and bioconda
+grep -vE '^\s*- (gfatk|orfedit|transsplice)=' environment.yml > environment.no-rust-tools.yml
+conda env create -f environment.no-rust-tools.yml      # or mamba
 conda activate poa
+
+# 2. Rust 1.85 or newer (skip if `cargo --version` already says so)
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+source "$HOME/.cargo/env"
+
+# 3. gfatk, orfedit and transsplice from crates.io, into the conda environment
+./install.sh
+
+# 4. poa itself
 pip install .
-poa check           # every tool found, oatkDB databases ready
+poa check          # ends "all good"
 ```
 
-`environment.yml` pins every external tool from bioconda/conda-forge,
-including this project's own `gfatk` 0.7.0, `orfedit` 0.2.2 and
-`transsplice` 0.3.5, built for linux-64, linux-aarch64 and macOS (Intel and
-Apple silicon). To build those three from source instead, remove them from
-`environment.yml` and run `./install.sh` (cargo); do that too while
-bioconda does not have them yet (on 2026-11-29 it had gfatk 0.6.3, orfedit
-0.2.1 and transsplice 0.3.3; its bot follows each release within a day or
-so, then a review). All three are on crates.io, and gfatk's GitHub release
-has a Linux binary. On bioconda poa is called
+To try it on the bundled test data (about a minute):
+
+```bash
+M=tests/data/mito/Arabidopsis_thaliana/Arabidopsis_thaliana.mito
+P=tests/data/plastid/Arabidopsis_thaliana/Arabidopsis_thaliana.k1001.s31.c100.pltd
+poa run --mito $M.ctg.fasta.gz --mito-gfa $M.gfa.gz \
+        --pltd $P.ctg.fasta.gz --pltd-gfa $P.gfa.gz \
+        -n Arabidopsis_thaliana -o test_out -t 4
+```
+
+The install takes 3-4 minutes and about 3 GB of disk, most of it conda's
+package cache. Rust comes from rustup because conda-forge has no Rust new
+enough to install alongside the rest. Run steps 3 and 4 with the
+environment active: `install.sh` puts the three tools in the environment's
+`bin/` (without an active environment, in `~/.cargo/bin`). Tested from a
+fresh clone on Linux x86-64; macOS is untested.
+
+Once bioconda has the three tools, `conda env create -f environment.yml`
+does steps 1-3 by itself. On bioconda poa is called
 `plant-organelle-annotator`, because `poa` there is the POA v2 aligner. Its
 recipe is in `recipe/`; once it is merged, poa (and with it
 Docker/Singularity images) will install with
