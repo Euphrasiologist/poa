@@ -1,0 +1,19 @@
+[package]
+name = "poa"
+version = "0.4.0-dev.0"
+edition = "2024"
+rust-version = "1.89"
+description = "Plant organelle annotator: mitochondrial and plastid genes, RNA editing, spliced genes, GFF3 (the Rust port of poa run, in progress)"
+repository = "https://github.com/Euphrasiologist/poa"
+# poa's code is MIT; the oatkDB and rRNA data it embeds, and mmhm-trnascan (a port of tRNAscan-SE), are GPL-3.0
+license = "MIT AND GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4.5", features = ["derive"] }
+flate2 = "1"
+# mmhm at a fixed commit of the local repo until it is pushed (then its GitHub URL, then crates.io)
+mmhm = { git = "file:///software/team301/mmhm", rev = "e1995cdbc3531c98d13d64b443df0cbf2216534a", default-features = false }
+mmhm-trnascan = { git = "file:///software/team301/mmhm", rev = "e1995cdbc3531c98d13d64b443df0cbf2216534a" }
+rayon = "1"
