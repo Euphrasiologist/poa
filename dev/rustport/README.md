@@ -44,12 +44,19 @@ made with `git archive`. The tools are frozen too:
 - `hybrid.py run ARGS` runs the frozen Python poa with the stages named in `$POA_RS_STAGES` swapped
   for the Rust port's (`$POA_RS stage NAME`), so each ported stage is checked inside a real run.
   `run_case.sh` uses it when `POA_ENTRY` points at it.
+- `stage_times.py OUT.tsv TAG...` tabulates the stage times poa prints and each run's peak memory
+  from the golden outputs, and sums them per tag.
+- `keep_work.sh DIR` runs a case as `run_case.sh` does but keeps the whole output, `work/` included, in
+  `DIR/CASE/`: the inputs of a stage being ported, so that `poa stage NAME --work` on a copy can be diffed with
+  the Python's outputs before the golden run.
+- `gff_diff.sh BIN DIR...` does that for the GFF export: on each fixture it runs `BIN stage gff-export` with the
+  Python's results moved aside, diffs the two result trees into `DIR/gff.diff`, and puts the Python's back.
 
 Record the golden set twice (tags A and B) and compare the two: what poa writes must not depend
 on the run before it can be a target.
 
 Results (2026-12-30), on poa at 695503d:
-- The golden passes A and B agree on all 191 cases. 173 are byte-identical; the other 18 match
+- The golden passes A and B agree on all 191 cases. 167 are byte-identical; the other 24 match
   once orfedit's block order is normalised.
 - mmhm at e1995cd: on all 250 genomes, mmhm writes the same tables as HMMER 3.4 and Infernal 1.1.5
   for each of the five checks (1,250 checks), and mmhm-trnascan the same GFF as tRNAscan-SE.
@@ -61,12 +68,58 @@ Results (2026-12-30), on poa at 695503d:
 
 Step 2a (2026-12-30), gene calling in Rust (`rust/`: `poa stage nhmmscan|trnascan|rrna|combined-gff|gene-calls`,
 on mmhm e1995cd and mmhm-trnascan): all 191 cases through `hybrid.py` with the five stages in Rust
-(`POA_RS_STAGES=nhmmscan,trnascan,rrna,combined_gff,gene_calls`, tag `hybrid_2a`, binary `poa-rs-ac902ec4`) against
-golden A: 174 byte-identical, 17 identical but for orfedit's block order, 0 differ. Summed over the 191 runs (not in
-one job, so only a rough guide), the three scans took 5,933 s on the Rust port against 8,188 s (nhmmscan 6,169 against
-6,911 s, tRNA 420 against 768 s, rRNA 344 against 509 s). Peak memory went up: median 665 MB against 361 MB, highest
-1.47 GB against 1.11 GB. mmhm's `nhmmscan` configures every model of the oatkDB database up front and keeps them
+(`POA_RS_STAGES=nhmmscan,trnascan,rrna,combined_gff,gene_calls`, tag `hybrid_2a`) against golden A: 170
+byte-identical, 21 identical but for orfedit's block order, 0 differ. 118 cases ran on binary `poa-rs-ac902ec4`, the 73
+rerun ones (below) on `poa-rs-794f94e4`, which runs each tRNA scan in a child process (`poa tRNAscan-SE ARGS`), as the
+Python poa runs tRNAscan-SE. `stage_times.py` sums the stage times poa prints, over the 191 runs (not in one job, so
+only a rough guide): nhmmscan 7,719 s on the Rust port against 8,696 s, tRNA 459 against 604 s, rRNA 372 against 516 s.
+Peak memory goes up in every case, by 202 to 429 MB (median 1.43 times; median 1,150 MB against 816 MB, highest
+1,487 MB against 1,110 MB). mmhm's `nhmmscan` configures every model of the oatkDB database up front and keeps them
 in memory, with a pool of matrices of at least 64 MiB a thread (`ScanDb`, src/pipeline/nhmmscan.rs); HMMER reads
 the pressed database model by model.
-The tRNA stage then moved each scan into a child process (`poa tRNAscan-SE ARGS`), as the Python poa runs
-tRNAscan-SE; the *Arabidopsis* case on that binary (`poa-rs-794f94e4`) is byte-identical too.
+
+A harness bug, found and fixed during Step 2b: `run_case.sh` read each line of `cases.tsv` with `IFS=$'\t' read`.
+A tab in IFS counts as white space, so runs of tabs collapsed and empty fields were dropped. The 53 plastome cases
+(empty mito columns) thus ran their plastome as `--mito`, and the 20 FASTA-only cases ran with the plastid FASTA
+as `--mito-gfa`. The other 118 cases were read correctly. The line is now split on `\x1f`; the 73 cases were
+recorded again for A, B and `hybrid_2a`, and the results above are from the corrected runs.
+
+One case stood out in Step 2a's times: `dtol_Saxifraga_oppositifolia` (523 kb mito in 3 contigs, 152 kb plastid) took
+1,461 s in the Rust nhmmscan against 43 s in HMMER's, and 878 s in Step 2b's run; no other case was more than 1.5 times
+slower. The job was waiting, not computing: LSF's accounting gives 84 s of CPU in 2,031 s (2a, node-13-21) and 93 s in
+2,259 s (2b, node-13-07), about what golden A's run used, and the mmhm CLI scans this genome in 15 s. In Step 2c's run
+nhmmscan took 38 s (A: 43 s) and the whole run 115 s (A: 183 s; 87 s of CPU).
+
+Step 2b (2026-12-30), RNA editing in Rust (`poa stage editing`: editing/scan.py, with orfedit 0.2.2 as a library;
+the editing profiles and the DToL frameshift table are embedded in the binary and unpacked on first use to
+`~/.cache/poa/pipeline-<hash>/`, or read from `$POA_PIPELINE_DIR`): all 191 cases with the six stages in Rust (tag
+`hybrid_2b`, binary `poa-rs-010f0e95`) against golden A: 171 byte-identical, 20 identical but for orfedit's block order,
+0 differ. Editing took 532 s summed against 665 s in A; on the 45 cases where Python's took 5 s or more, 175 s against
+274 s (one thread; separate jobs, so a rough guide). Smoke set first (tag `hyb_smoke2b`, cases 1, 17, 21, 76, 89, 101,
+114, 151, 159: Arabidopsis, a RefSeq mitogenome, a plastome alone, two mosses, a liverwort, a fern, a horsetail and a
+lycophyte, between them every lineage and the auto detection of fern, horsetail and lycophyte): 9 of 9 match.
+
+Step 2c (2026-12-30), spliced genes in Rust (`poa stage trans-splicing`: trans_splicing/reconstruct.py, with
+transsplice 0.3.5 as a library, run in this process; its exon templates, 1,284 files, are embedded as the editing
+profiles are, and `poa pipeline-dir` unpacks them and prints where, which `build_poa_rs.sh` runs once after freezing
+so that the jobs don't all unpack them): all 191 cases with the seven stages in Rust (tag `hybrid_2c`, binary
+`poa-rs-22010efe`) against golden A: 171 byte-identical, 20 identical but for orfedit's block order, 0 differ. The
+spliced-gene stage took 8,339 s summed against 8,682 s in A (faster in 85 cases, slower in 61): transsplice's
+alignments, the same code in both, are nearly all of it. The whole runs took 22,279 s against 32,645 s. Smoke set first
+(tag `hyb_smoke2c`, cases 1, 17, 21, 76, 79, 89, 101, 109, 114, 151, 159: Step 2b's nine, which between them have
+plain, editing-site, moss, stop read-through and fern junction-slide batches, plus Carex arenaria and Stuckenia
+filiformis, where the rpl2 short-form rerun is not taken): 11 of 11 match.
+
+Step 2d (2026-12-30), the GFF export in Rust (`poa stage gff-export`: gff_export/build_gff.py, with
+common/organelle_origin.py's plastid-derived and mito-derived test; `rust/src/gff/`). Fixtures first: seven cases
+kept whole by `keep_work.sh` (`build/rustport/dev2d/`: Arabidopsis, a RefSeq mitogenome, a plastome alone, a liverwort
+and a fern with graphs, an angiosperm from the FASTA alone, and Carex nigra with transfers), diffed by `gff_diff.sh`:
+7 of 7 identical, and the counters the stage logs (copies, partial copies, edited, reconstructed, repeat copies,
+absent introns, genes across the origin, rejected cis reconstructions, plastid-derived calls, transfer regions) the
+same in each. Then all 191 cases with the eight stages in Rust (tag `hybrid_2d`, binary `poa-rs-2a28dd09`) against
+golden A: 171 byte-identical, 20 identical but for orfedit's block order, 0 differ. The stage took 199 s summed in A
+(at most 10 s) and 0 or 1 s per run in Rust. pandas sorts with numpy's quicksort, which need not keep the order of
+equal keys; the port sorts stably. Where that could matter (two equally strong hits at one locus, on different
+strands or with different tRNA names), no case in the set differs.
+
+Step 2e (tRNAs, "as step 0 decides"): done within Step 2a, whose `trnascan` stage runs mmhm-trnascan.

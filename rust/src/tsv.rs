@@ -7,8 +7,18 @@ const PANDAS_NA: &[&str] = &[
     "N/A", "NA", "NULL", "NaN", "None", "n/a", "nan", "null",
 ];
 
+/// Whether `pandas.read_csv` reads the field `s` as a missing value.
+pub fn is_na(s: &str) -> bool {
+    PANDAS_NA.contains(&s)
+}
+
+/// A field as `pandas.read_csv(dtype=str)` holds it: the text, or nothing for a missing value.
+pub fn cell(s: String) -> Option<String> {
+    if is_na(&s) { None } else { Some(s) }
+}
+
 /// A field as `to_csv` (tab-separated, minimal quoting) writes it.
-fn csv_field(f: &str) -> String {
+pub fn csv_field(f: &str) -> String {
     if f.contains(['\t', '"', '\n', '\r']) {
         format!("\"{}\"", f.replace('"', "\"\""))
     } else {
@@ -18,11 +28,11 @@ fn csv_field(f: &str) -> String {
 
 /// A TSV's text after `pd.read_csv(sep="\t", dtype=str).to_csv(sep="\t", index=False)`, as
 /// `io_utils.merge_species_scoped_tsv` does to a whole table: every field kept as text, but the
-/// ones pandas reads as missing (`nan`, `NA`, empty...) written empty, and blank lines dropped.
-/// For tables without quoted fields, which are all the Python poa writes this way.
+/// ones pandas reads as missing (`nan`, `NA`, empty...) written empty, and empty lines dropped.
+/// For text written unquoted (no field holds a tab, quote or line break).
 pub fn pandas_str_roundtrip(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
-    let mut lines = text.lines().filter(|l| !l.trim().is_empty());
+    let mut lines = text.lines().filter(|l| !l.is_empty());
     let Some(header) = lines.next() else { return out };
     let cols: Vec<&str> = header.split('\t').collect();
     out += &cols.iter().map(|c| csv_field(c)).collect::<Vec<_>>().join("\t");
@@ -30,8 +40,7 @@ pub fn pandas_str_roundtrip(text: &str) -> String {
     for line in lines {
         let mut fields: Vec<&str> = line.split('\t').collect();
         fields.resize(cols.len(), "");
-        let row: Vec<String> =
-            fields.iter().map(|f| if PANDAS_NA.contains(f) { String::new() } else { csv_field(f) }).collect();
+        let row: Vec<String> = fields.iter().map(|f| if is_na(f) { String::new() } else { csv_field(f) }).collect();
         out += &row.join("\t");
         out.push('\n');
     }

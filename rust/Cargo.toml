@@ -16,4 +16,11 @@ flate2 = "1"
 # mmhm at a fixed commit of the local repo until it is pushed (then its GitHub URL, then crates.io)
 mmhm = { git = "file:///software/team301/mmhm", rev = "e1995cdbc3531c98d13d64b443df0cbf2216534a", default-features = false }
 mmhm-trnascan = { git = "file:///software/team301/mmhm", rev = "e1995cdbc3531c98d13d64b443df0cbf2216534a" }
+# the release the Python poa 0.3.5 runs (its library is unchanged since)
+orfedit = "=0.2.2"
 rayon = "1"
+# reconstructs the spliced genes (trans_splicing stage), in this process
+transsplice = "=0.3.5"
+
+[build-dependencies]
+flate2 = "1"

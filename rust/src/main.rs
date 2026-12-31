@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
-use poa::denovo;
+use poa::{data, denovo, editing, gff, splicing};
 
 #[derive(Parser)]
 #[command(name = "poa", version, about = "Plant organelle annotator (Rust port, in progress)")]
@@ -26,6 +26,9 @@ enum Cmd {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true, num_args = 0..)]
         args: Vec<std::ffi::OsString>,
     },
+    /// Unpack the embedded pipeline references (if not done yet) and print where they are
+    #[command(hide = true)]
+    PipelineDir,
 }
 
 #[derive(Subcommand)]
@@ -40,6 +43,12 @@ enum Stage {
     CombinedGff(Common),
     /// gene_calls.tsv from the combined GFFs
     GeneCalls(Common),
+    /// RNA editing: orfedit on the gene calls, under each species' reference lineage
+    Editing(EditArgs),
+    /// Spliced genes: transsplice on every call of their exons, on each species' lineage's templates
+    TransSplicing(EditArgs),
+    /// One GFF3 per assembly from the gene calls and their corrections (and a unitig-level one)
+    GffExport(GffArgs),
 }
 
 #[derive(Args)]
@@ -82,6 +91,30 @@ struct TrnaArgs {
     full: bool,
 }
 
+#[derive(Args)]
+struct EditArgs {
+    #[command(flatten)]
+    common: Common,
+    #[arg(long, default_value_t = 4)]
+    threads: usize,
+    /// auto (chosen per species), or the lineage to force: angiosperm, moss, liverwort, fern,
+    /// horsetail, lycophyte
+    #[arg(long, default_value = "auto")]
+    lineage: String,
+    /// The gene calls to correct (default: analysis/denovo_annotation/results/gene_calls.tsv)
+    #[arg(long)]
+    gene_calls: Option<PathBuf>,
+}
+
+#[derive(Args)]
+struct GffArgs {
+    #[command(flatten)]
+    common: Common,
+    /// The raw gene calls (default: analysis/denovo_annotation/results/gene_calls.tsv)
+    #[arg(long)]
+    gene_calls: Option<PathBuf>,
+}
+
 fn pool(threads: usize) {
     rayon::ThreadPoolBuilder::new().num_threads(threads.max(1)).build_global().ok();
 }
@@ -105,6 +138,18 @@ fn main() -> ExitCode {
         }
         Cmd::Stage(Stage::CombinedGff(c)) => denovo::combined::run(&c.work, &c.organelles, c.force),
         Cmd::Stage(Stage::GeneCalls(c)) => denovo::gene_calls::run(&c.work, &c.organelles),
+        Cmd::Stage(Stage::Editing(a)) => {
+            pool(a.threads);
+            let c = &a.common;
+            editing::run(&c.work, &c.organelles, a.gene_calls.as_deref(), &a.lineage)
+        }
+        Cmd::Stage(Stage::TransSplicing(a)) => {
+            pool(a.threads);
+            let c = &a.common;
+            splicing::run(&c.work, &c.organelles, a.gene_calls.as_deref(), &a.lineage)
+        }
+        Cmd::Stage(Stage::GffExport(a)) => gff::run(&a.common.work, &a.common.organelles, a.gene_calls.as_deref()),
+        Cmd::PipelineDir => data::pipeline_dir().map(|d| println!("{}", d.display())),
     };
     match r {
         Ok(()) => ExitCode::SUCCESS,

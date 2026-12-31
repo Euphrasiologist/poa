@@ -7,6 +7,10 @@ export CARGO_TARGET_DIR=$P/target TMPDIR=/tmp
 cd $R/rust
 cargo build --release --offline 2>&1 | grep -E '^(warning|error)|^\s+-->|Finished' | head -80
 cargo test --release --offline 2>&1 | grep -E '^test |test result|panicked|^error' | head -40
+# debug too: overflow checks
+cargo test --offline --lib 2>&1 | grep -E 'test result|panicked|^error' | head -20
 h=$(md5sum $P/target/release/poa | cut -c1-8)
 cp $P/target/release/poa $P/tools/poa-rs-$h
+# unpack its references into ~/.cache/poa now, not in every golden job at once
+$P/tools/poa-rs-$h pipeline-dir
 echo "frozen: $P/tools/poa-rs-$h"

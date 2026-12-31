@@ -38,8 +38,11 @@ fn size_if_nonempty(p: &Path) -> Option<u64> {
 
 /// species_discovery.resolve_species: the run prefix with the most of the four files, then the
 /// biggest contig FASTA, then the newest GFA (the first such prefix in sorted order); the
-/// assembly if that prefix has a non-empty contig FASTA.
-fn resolve(dir: &Path, organelle: &str) -> Result<Option<Assembly>> {
+/// assembly if that prefix has a non-empty contig FASTA (none for a missing directory).
+pub fn resolve_species(dir: &Path, organelle: &str) -> Result<Option<Assembly>> {
+    if !dir.is_dir() {
+        return Ok(None);
+    }
     let suf = |k: &str| match k {
         "gfa" => format!(".{organelle}.gfa"),
         "ctg_bed" => format!(".{organelle}.ctg.bed"),
@@ -118,7 +121,7 @@ pub fn assemblies(root: &Path, organelle: &str, qc: Option<&HashSet<(String, Str
     dirs.sort();
     let mut out = Vec::new();
     for d in dirs {
-        if let Some(a) = resolve(&d, organelle)?
+        if let Some(a) = resolve_species(&d, organelle)?
             && qc.is_none_or(|q| q.contains(&(a.species.clone(), organelle.to_string())))
         {
             out.push(a);

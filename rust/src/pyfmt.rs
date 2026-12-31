@@ -1,4 +1,5 @@
-//! Numbers formatted as Python formats them, where the Python poa's output depends on it.
+//! Numbers as Python, numpy and pandas compute and format them, where the Python poa's output
+//! depends on it.
 
 /// Python's `repr(float)` (and `str(float)`): the shortest digits that read back as `x`, in
 /// positional notation when the decimal exponent is from -4 to 15, else as `1e-05` or `1.5e+16`;
@@ -44,6 +45,59 @@ pub fn np_f32(s: &str) -> Option<f32> {
     s.trim().parse::<f64>().ok().map(|x| x as f32)
 }
 
+/// CPython's `sum()` of floats (3.12 on): Neumaier's compensated summation, from 0 (so nearly
+/// independent of the order, which over a Python set depends on string hashing).
+pub fn py_sum(xs: impl IntoIterator<Item = f64>) -> f64 {
+    let (mut s, mut c) = (0.0f64, 0.0f64);
+    for x in xs {
+        let t = s + x;
+        c += if s.abs() >= x.abs() { (s - t) + x } else { (x - t) + s };
+        s = t;
+    }
+    if c != 0.0 && c.is_finite() { s + c } else { s }
+}
+
+/// numpy's sum of a float64 array (`np.add.reduce`): 0 plus numpy's pairwise sum (fewer than 8
+/// values added in turn, up to 128 in eight running sums, more split in two).
+pub fn np_sum(xs: &[f64]) -> f64 {
+    0.0 + pairwise(xs)
+}
+
+fn pairwise(a: &[f64]) -> f64 {
+    let n = a.len();
+    if n < 8 {
+        let mut r = -0.0;
+        for x in a {
+            r += x;
+        }
+        r
+    } else if n <= 128 {
+        let mut r = [a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]];
+        let mut i = 8;
+        while i < n - n % 8 {
+            for j in 0..8 {
+                r[j] += a[i + j];
+            }
+            i += 8;
+        }
+        let mut res = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]));
+        while i < n {
+            res += a[i];
+            i += 1;
+        }
+        res
+    } else {
+        let mut n2 = n / 2;
+        n2 -= n2 % 8;
+        pairwise(&a[..n2]) + pairwise(&a[n2..])
+    }
+}
+
+/// pandas' `Series.mean()` of floats, none missing: numpy's sum over the count.
+pub fn np_mean(xs: &[f64]) -> f64 {
+    np_sum(xs) / xs.len() as f64
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -77,10 +131,29 @@ mod tests {
     }
 
     #[test]
-    fn fixed_two_places_rounds_half_to_even_as_python() {
-        // Python: f"{12.125:.2f}" == "12.12", f"{12.375:.2f}" == "12.38" (exact binary ties)
+    fn fixed_places_round_half_to_even_as_python() {
+        // from build/pkgenv's Python 3.14: f"{x:.2f}" / f"{x:.3f}" round the exact binary value,
+        // ties (12.125, 12.375, 0.125 are exact) to even
         assert_eq!(format!("{:.2}", 12.125f64), "12.12");
         assert_eq!(format!("{:.2}", 12.375f64), "12.38");
         assert_eq!(format!("{:.2}", 0.125f64), "0.12");
+        assert_eq!(format!("{:.3}", -0.0001f64), "-0.000");
+        // -407.4365 is -407.43650000000002..., 1.0005 is 1.00049999999999994...
+        assert_eq!(format!("{:.3}", -407.4365f64), "-407.437");
+        assert_eq!(format!("{:.3}", 2.0005f64), "2.001");
+        assert_eq!(format!("{:.3}", 1.0005f64), "1.000");
+    }
+
+    #[test]
+    fn sums_as_cpython_and_numpy() {
+        // values, CPython 3.14's sum() and numpy 2.5's np.sum of them (tests/data/sum_vectors.txt,
+        // written by build/pkgenv's Python)
+        for line in include_str!("../tests/data/sum_vectors.txt").lines() {
+            let f: Vec<&str> = line.split('\t').collect();
+            let xs: Vec<f64> = f[0].split(' ').map(|x| x.parse().unwrap()).collect();
+            let (py, np): (f64, f64) = (f[1].parse().unwrap(), f[2].parse().unwrap());
+            assert_eq!(py_sum(xs.iter().copied()).to_bits(), py.to_bits(), "py_sum of {} values", xs.len());
+            assert_eq!(np_sum(&xs).to_bits(), np.to_bits(), "np_sum of {} values", xs.len());
+        }
     }
 }

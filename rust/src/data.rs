@@ -1,11 +1,12 @@
 //! The reference data poa embeds, and where it is unpacked: common/oatkdb.py and
-//! denovo_annotation/rrna_nhmmer.py of the Python poa.
+//! denovo_annotation/rrna_nhmmer.py of the Python poa, and the run-time part of its pipeline/
+//! directory (build.rs packs it).
 
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 
 /// oatkDB's gene-family databases (see src/poa/data/oatkdb/NOTICE).
 const MITO_FAM: (&str, &[u8]) = (
@@ -18,6 +19,11 @@ const PLTD_FAM: (&str, &[u8]) = (
 );
 /// barrnap's bacterial 16S/23S/5S models and Rfam's RF00001 (see src/poa/data/rrna/NOTICE).
 pub const PLANT_HMM: &[u8] = include_bytes!("../../src/poa/data/rrna/plant.hmm");
+/// The reference files of src/poa/pipeline/ the port reads (build.rs), and a hash of them.
+const PIPELINE_GZ: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/pipeline.bin.gz"));
+const PIPELINE_HASH: &str = include_str!(concat!(env!("OUT_DIR"), "/pipeline.hash"));
+/// Written last into an unpacked pipeline directory.
+const COMPLETE: &str = ".complete";
 
 /// $POA_CACHE, else $XDG_CACHE_HOME/poa, else ~/.cache/poa (as the Python poa).
 pub fn cache_dir() -> PathBuf {
@@ -58,4 +64,52 @@ pub fn fam_path(organelle: &str) -> Result<PathBuf> {
         let _ = fs::remove_dir_all(&tmp);
     }
     Ok(fam)
+}
+
+/// The Python poa's pipeline/ directory as the port reads it (its reference files, at the same
+/// paths): $POA_PIPELINE_DIR if set (a poa checkout's src/poa/pipeline), else the embedded copy,
+/// unpacked once into the cache under a name of its own hash (whole or not at all: into a
+/// temporary directory, then renamed).
+pub fn pipeline_dir() -> Result<PathBuf> {
+    if let Some(d) = std::env::var_os("POA_PIPELINE_DIR").filter(|d| !d.is_empty()) {
+        return Ok(d.into());
+    }
+    let cache = cache_dir();
+    let dest = cache.join(format!("pipeline-{PIPELINE_HASH}"));
+    if dest.join(COMPLETE).exists() {
+        return Ok(dest);
+    }
+    let mut raw = Vec::new();
+    flate2::read::GzDecoder::new(PIPELINE_GZ).read_to_end(&mut raw).context("unpacking the embedded references")?;
+    let tmp = cache.join(format!(".pipeline-{PIPELINE_HASH}.{}", std::process::id()));
+    let _ = fs::remove_dir_all(&tmp);
+    let mut at = 0usize;
+    let mut take = |n: usize| -> Result<&[u8]> {
+        let Some(b) = raw.get(at..at + n) else { bail!("the embedded references are truncated") };
+        at += n;
+        Ok(b)
+    };
+    loop {
+        let Ok(len) = take(4) else { break };
+        let len = u32::from_le_bytes(len.try_into()?) as usize;
+        let rel = String::from_utf8(take(len)?.to_vec())?;
+        let n = u64::from_le_bytes(take(8)?.try_into()?) as usize;
+        let path = tmp.join(&rel);
+        fs::create_dir_all(path.parent().unwrap())?;
+        fs::write(&path, take(n)?).with_context(|| format!("writing {}", path.display()))?;
+    }
+    fs::write(tmp.join(COMPLETE), b"")?;
+    if let Err(e) = fs::rename(&tmp, &dest) {
+        if dest.join(COMPLETE).exists() {
+            // another run unpacked it first
+            let _ = fs::remove_dir_all(&tmp);
+        } else if dest.exists() {
+            // a run that stopped half way
+            fs::remove_dir_all(&dest)?;
+            fs::rename(&tmp, &dest)?;
+        } else {
+            return Err(e).with_context(|| format!("moving the references into {}", dest.display()));
+        }
+    }
+    Ok(dest)
 }

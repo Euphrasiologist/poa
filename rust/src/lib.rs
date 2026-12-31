@@ -5,6 +5,11 @@
 
 pub mod data;
 pub mod denovo;
+pub mod editing;
+pub mod frame;
+pub mod gff;
+pub mod lineage;
 pub mod pyfmt;
 pub mod species;
+pub mod splicing;
 pub mod tsv;

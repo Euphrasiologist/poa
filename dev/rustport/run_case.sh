@@ -5,7 +5,9 @@
 # port's binary) and POA_RS_STAGES, the stages named run on the Rust port instead (see hybrid.py).
 set -uo pipefail
 R=/lustre/scratch122/tol/teams/blaxter/users/mb39/plant_organelle_annotator; P=$R/build/rustport; TAG=${1:?tag}
-IFS=$'\t' read -r CASE KIND MITO MGFA PLTD PGFA EXTRA < <(sed -n "$((LSB_JOBINDEX + 1))p" $P/cases.tsv)
+# split on \x1f, not tab: a tab in IFS counts as whitespace, so `read` would merge runs of tabs and drop the empty
+# fields (a plastid-only case's empty mito columns), shifting the rest left
+IFS=$'\x1f' read -r CASE KIND MITO MGFA PLTD PGFA EXTRA < <(sed -n "$((LSB_JOBINDEX + 1))p" $P/cases.tsv | tr '\t' '\037')
 W=$(mktemp -d /tmp/rustport.XXXXXX); trap 'rm -rf "$W"' EXIT
 mkdir -p $P/golden/$TAG
 args=()
