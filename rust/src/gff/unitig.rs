@@ -54,12 +54,12 @@ fn after_key<'a>(header: &'a str, key: &'a str) -> impl Iterator<Item = &'a str>
 }
 
 /// `\bkey=(\S+)`: the first value of `key=` in a header.
-fn header_value<'a>(header: &'a str, key: &'a str) -> Option<&'a str> {
+pub(crate) fn header_value<'a>(header: &'a str, key: &'a str) -> Option<&'a str> {
     after_key(header, key).map(|rest| rest.split(char::is_whitespace).next().unwrap_or("")).find(|v| !v.is_empty())
 }
 
 /// `\bcircular=(true|false)`: the first `circular=` followed by true or false decides.
-fn header_circular(header: &str) -> bool {
+pub(crate) fn header_circular(header: &str) -> bool {
     after_key(header, "circular").find(|r| r.starts_with("true") || r.starts_with("false")).is_some_and(|r| r.starts_with("true"))
 }
 

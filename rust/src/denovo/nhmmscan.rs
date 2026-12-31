@@ -80,6 +80,18 @@ fn scan_one(
     lengths: &HashMap<String, usize>,
     evalue: &str,
 ) -> Result<(Vec<u8>, String, String)> {
+    let tbl = scan_tblout(db, abc, fasta, fam)?;
+    let text = String::from_utf8(tbl.clone()).context("tblout is not UTF-8")?;
+    let (filtered, gff) = filter_and_convert(&text, lengths, evalue)?;
+    Ok((tbl, filtered, gff))
+}
+
+/// The `nhmmscan --tblout` text of one assembly's contigs against the models of `db` (read from
+/// `fam`, named in the tblout's tail), every hit nhmmscan reports by default.
+///
+/// # Errors
+/// An unreadable FASTA, or a failed search.
+pub(crate) fn scan_tblout(db: &ScanDb, abc: mmhm::Alphabet, fasta: &Path, fam: &str) -> Result<Vec<u8>> {
     let fasta_s = fasta.to_string_lossy();
     let seqs = mmhm::seqfile::read_fasta_threads(&fasta_s, abc, mmhm::seqfile::decode_threads(rayon::current_num_threads()))?;
     let mut tbl = Vec::new();
@@ -88,9 +100,7 @@ fn scan_one(
         tblout::targets_scan(&mut tbl, &q, &res?, i == 0)?;
     }
     tblout::tail_scan(&mut tbl, "nhmmscan", &fasta_s, fam, "poa stage nhmmscan ", ".", "-")?;
-    let text = String::from_utf8(tbl.clone()).context("tblout is not UTF-8")?;
-    let (filtered, gff) = filter_and_convert(&text, lengths, evalue)?;
-    Ok((tbl, filtered, gff))
+    Ok(tbl)
 }
 
 /// nhmmscan_gff.filter_and_convert: the tblout's lines with an E-value below `evalue` (comment

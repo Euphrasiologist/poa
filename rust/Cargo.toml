@@ -13,12 +13,20 @@ publish = false
 anyhow = "1"
 clap = { version = "4.5", features = ["derive"] }
 flate2 = "1"
+# graph statistics for the QC table (gfatk stats as a library)
+gfatk = { version = "=0.9.0", default-features = false }
+# poa run sends each stage's output (and that of the programs it runs) to its log: dup2 on fds 1 and 2
+libc = "0.2"
+memchr = "2"
 # mmhm at a fixed commit of the local repo until it is pushed (then its GitHub URL, then crates.io)
 mmhm = { git = "file:///software/team301/mmhm", rev = "e1995cdbc3531c98d13d64b443df0cbf2216534a", default-features = false }
 mmhm-trnascan = { git = "file:///software/team301/mmhm", rev = "e1995cdbc3531c98d13d64b443df0cbf2216534a" }
 # the release the Python poa 0.3.5 runs (its library is unchanged since)
 orfedit = "=0.2.2"
+# blastn -task dc-megablast for the cross_align search of the transfers stage, as a library
+mmat = { version = "=0.4.0", default-features = false }
 rayon = "1"
+regex = "1"
 # reconstructs the spliced genes (trans_splicing stage), in this process
 transsplice = "=0.3.5"
 

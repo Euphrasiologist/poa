@@ -13,6 +13,8 @@ const PARTS: &[(&str, fn(&str) -> bool)] = &[
     ("editing/reference", |p| p.ends_with(".pssm") || p.ends_with(".tsv")),
     // exon templates (<...>/profiles/<gene>/: exonN.pssm/.threshold/.frame, whole_gene.pssm,
     // junctions.tsv, introns.tsv) of every lineage and of the plastid
+    // the QC table's core genes and assembly sizes
+    ("qc_basic_stats/reference", |p| p.ends_with(".tsv")),
     ("trans_splicing/reference", |p| {
         p.contains("/profiles/") && [".pssm", ".threshold", ".frame", ".tsv"].iter().any(|e| p.ends_with(e))
     }),

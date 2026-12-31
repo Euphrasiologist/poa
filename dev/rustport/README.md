@@ -6,9 +6,16 @@ holds the harness. Outputs go to `build/rustport/` (not in git).
 The baseline is a frozen copy of poa's source at commit 695503d (0.3.5 plus the install fixes),
 made with `git archive`. The tools are frozen too:
 - in `build/rustport/tools/`: orfedit 0.2.2, transsplice 0.3.5 (built from its release tag) and
-  gfatk 0.7.0;
+  gfatk 0.9.0 (the GitHub release's static binary; gfatk 0.7.0 until 2026-12-31, see below);
 - in `build/pkgenv`: HMMER 3.4 and tRNAscan-SE 2.0.12, which runs Infernal 1.1.5;
 - BLAST+ 2.16.0, for the transfer cases.
+
+The golden set (`golden/A`, recorded twice, `golden/B`) was re-recorded on 2026-12-31 with gfatk 0.9.0,
+which poa now pins (Step 3 reads gfatk as a library). The two recordings agree: 191 cases, 161 identical,
+30 identical but for orfedit's block order, 0 differ. Against the gfatk 0.7.0 recording, 97 cases differ, all
+in `NAME.qc.tsv` and all in one column: `n_fragment_subgraphs`, in 158 organelle rows (156 from 1 to 0, one 3 to 2, one 2 to 1),
+because gfatk 0.9.0's `stats` calls a subgraph circular when a closed walk runs through it. No QC status
+or status reason changes. The gfatk 0.7.0 recording is kept as `golden/A070` until this is written up.
 
 - `make_cases.py` writes `build/rustport/cases.tsv`, one poa run per line:
   - the bundled Arabidopsis test data, with graphs;
@@ -112,7 +119,7 @@ filiformis, where the rpl2 short-form rerun is not taken): 11 of 11 match.
 
 Step 2d (2026-12-30), the GFF export in Rust (`poa stage gff-export`: gff_export/build_gff.py, with
 common/organelle_origin.py's plastid-derived and mito-derived test; `rust/src/gff/`). Fixtures first: seven cases
-kept whole by `keep_work.sh` (`build/rustport/dev2d/`: Arabidopsis, a RefSeq mitogenome, a plastome alone, a liverwort
+kept whole by `keep_work.sh` (`build/rustport/dev2d/`, removed after Step 3; `keep_work.sh` makes them again: Arabidopsis, a RefSeq mitogenome, a plastome alone, a liverwort
 and a fern with graphs, an angiosperm from the FASTA alone, and Carex nigra with transfers), diffed by `gff_diff.sh`:
 7 of 7 identical, and the counters the stage logs (copies, partial copies, edited, reconstructed, repeat copies,
 absent introns, genes across the origin, rejected cis reconstructions, plastid-derived calls, transfer regions) the
@@ -123,3 +130,43 @@ equal keys; the port sorts stably. Where that could matter (two equally strong h
 strands or with different tRNA names), no case in the set differs.
 
 Step 2e (tRNAs, "as step 0 decides"): done within Step 2a, whose `trnascan` stage runs mmhm-trnascan.
+
+Step 3a (2026-12-31), the graph stages in Rust (`poa stage unitig-map|linearization-qc|low-depth-paths`:
+unitig_coords/unitig_map.py and linearization_qc.py, qc_basic_stats/low_depth_paths.py): all 191 cases with 11 stages
+in Rust (tag `hybrid_3a`, binary `poa-rs-dad41b8c`) against golden A (gfatk 0.9.0): 162 byte-identical, 29 identical
+but for orfedit's block order, 0 differ. All 99 cases with a graph ran the unitig map and the low-depth paths.
+
+Step 3b (2026-12-31), transfers and the QC table in Rust (`poa stage transfers|sample-qc`). transfers.py's
+`--cross-search` runs mmhm's nhmmscan with the other organelle's oatkDB models; its `--cross-align` runs mmat 0.4.0's
+dc-megablast as a library in place of BLAST+ `blastn`, one query at a time, with the Python's filters (E-value 1e-10, 50
+targets, length >= 100, identity >= 0.8). sample_qc.py reads gfatk 0.9.0's `stats` as a library, and its reference
+tables (core genes, genus sizes) are embedded with the others; it still runs `minimap2 -x asm5` for the
+cross-organelle check, and without minimap2 lists that check under `not_assessed`, as the Python does. All 191 cases
+with 13 stages in Rust (tag `hybrid_3b`, binary `poa-rs-8390d8ac`): 162 byte-identical, 29 identical but for orfedit's
+block order, 0 differ. In the 10 cross cases `tables/organelle_transfers.tsv` and the GFFs' transfer regions are
+identical, so mmat found what blastn found there.
+
+Step 3c (2026-12-31), `poa run` itself in Rust: rust/src/run.rs (run.py: staging the inputs, the stages in order in
+this process, each with its output and that of the programs it runs sent to `logs/<stage>.log` by `dup2`, the
+failure test on each log, the copies to OUTDIR, the summary lines) and rust/src/origin.rs (common/origin.py: genes
+across a circular contig's origin, the origin moved, the outputs mapped back). `run_case.sh` runs it with
+`POA_BIN=tools/poa-rs-...`, with no Python at all. The first full run (tag `rust_3c`, binary `poa-rs-6db421ae`)
+matched in 188 cases. The other 3 (dtolfa_Asplenium_scolopendrium, dtolfa_Harpanthus_flotovianus and
+dtolfa_Scrophularia_vernalis, all with the origin moved) each had one or two e-values written differently in
+`tables/gene_calls.tsv`, e.g. `2.1e-227` against the Python's `2.1000000000000002e-227`. Mapping the tables back reads
+them with pandas and writes them out again, and pandas' `read_csv` parses floats with its own `precise_xstrtod`, which
+adds up to 17 digits in a double and scales by one power of ten: not correctly rounded in 22% of 200,000 random cells,
+which `to_csv` then writes in full. The port now reads such cells as pandas does (`pyfmt::pandas_float`, a port of
+pandas 2.3.3's tokenizer.c and its inf fallback, tested on 420 cells read by pandas in rust/tests/data/pandas_floats.tsv,
+305 of them not correctly rounded). Rerun (tag `rust_3d`, binary `poa-rs-5aad5444`): 162 byte-identical, 29
+identical but for orfedit's block order, 0 differ. Nine cases move an origin (two RefSeq plastomes and seven DToL
+assemblies run from the FASTA alone); 41 more find a gene across an origin but keep it split because they have a
+graph.
+
+Summed over the 191 runs (separate jobs, so a rough guide; `stage_times.py`), whole runs took 17,205 s in Rust against
+28,054 s in Python: nhmmscan 7,081 against 8,428 s, tRNAs 516 against 634 s, rRNA 400 against 556 s, editing 506
+against 1,476 s, spliced genes 8,234 against 9,848 s. Peak memory is higher, median 1,150 MB against 816 MB, highest
+1,529 MB against 1,110 MB (mmhm's `ScanDb`, Step 2a). Where the Rust `poa run` differs from the Python's on purpose:
+`--cross-align` needs no BLAST+; a missing input exits with status 2 and a usage message from clap, as click does.
+The only program it runs is minimap2, for the QC table's cross-organelle check (tRNAscan-SE is the binary's own hidden
+`tRNAscan-SE` command).

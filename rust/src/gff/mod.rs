@@ -10,7 +10,7 @@
 //! does as they do; each place says so.
 
 mod foreign;
-mod unitig;
+pub(crate) mod unitig;
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;

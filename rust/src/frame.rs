@@ -127,6 +127,99 @@ impl Frame {
         }
         s
     }
+
+    /// Each column's dtype as `pd.read_csv` (no dtype given) infers it from the text.
+    pub fn kinds(&self) -> Vec<Kind> {
+        (0..self.cols.len()).map(|i| Kind::infer(self.rows.iter().map(|r| r[i].as_deref()))).collect()
+    }
+
+    /// The table as `pd.read_csv(path, sep="\t").to_csv(path, sep="\t", index=False)` writes it,
+    /// each column typed as `kinds` says (from [`Frame::kinds`]): integers canonical, floats as
+    /// Python's repr, booleans `True`/`False`, text as it is, missing cells empty; fields quoted
+    /// as to_csv quotes them.
+    pub fn to_csv_typed(&self, kinds: &[Kind]) -> String {
+        let mut s = self.cols.iter().map(|c| tsv::csv_field(c)).collect::<Vec<_>>().join("\t");
+        s.push('\n');
+        for row in &self.rows {
+            let cells: Vec<String> = row.iter().zip(kinds).map(|(c, k)| c.as_deref().map_or(String::new(), |t| k.write(t))).collect();
+            s += &cells.join("\t");
+            s.push('\n');
+        }
+        s
+    }
+}
+
+/// A column's dtype as pandas' C parser infers it: int64 if every cell is an integer (none
+/// missing), else float64 if every cell there is a number, else bool if every cell there is
+/// True/TRUE/true/False/FALSE/false, else object (text). A column with every cell missing is
+/// float64.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Int,
+    Float,
+    Bool,
+    Object,
+}
+
+impl Kind {
+    fn int(t: &str) -> Option<i64> {
+        t.trim().parse().ok()
+    }
+
+    /// As read_csv reads a float64 cell: not always the nearest double (see `pyfmt::pandas_float`).
+    fn float(t: &str) -> Option<f64> {
+        crate::pyfmt::pandas_float(t)
+    }
+
+    fn boolean(t: &str) -> Option<bool> {
+        match t {
+            "True" | "TRUE" | "true" => Some(true),
+            "False" | "FALSE" | "false" => Some(false),
+            _ => None,
+        }
+    }
+
+    /// The dtype of a column with these cells (None: missing).
+    pub fn infer<'a>(cells: impl Iterator<Item = Option<&'a str>>) -> Kind {
+        let cells: Vec<Option<&str>> = cells.collect();
+        if cells.is_empty() {
+            return Kind::Object;
+        }
+        let there: Vec<&str> = cells.iter().flatten().copied().collect();
+        if there.len() == cells.len() && there.iter().all(|t| Kind::int(t).is_some()) {
+            Kind::Int
+        } else if there.iter().all(|t| Kind::float(t).is_some()) {
+            Kind::Float
+        } else if there.iter().all(|t| Kind::boolean(t).is_some()) {
+            Kind::Bool
+        } else {
+            Kind::Object
+        }
+    }
+
+    /// A cell there, as to_csv writes it from a column of this dtype.
+    pub fn write(self, t: &str) -> String {
+        match self {
+            Kind::Int => Kind::int(t).map_or_else(|| t.to_string(), |v| v.to_string()),
+            Kind::Float => Kind::float(t).map_or_else(|| t.to_string(), crate::pyfmt::repr),
+            Kind::Bool => Kind::boolean(t).map_or_else(|| t.to_string(), |b| if b { "True".into() } else { "False".into() }),
+            Kind::Object => tsv::csv_field(t),
+        }
+    }
+
+    /// A cell holding the integer `v` (`df.at[i, col] = v`) in a column of this dtype: an int in
+    /// an int64 or object column, a float in a float64 one.
+    pub fn int_cell(self, v: i64) -> String {
+        if self == Kind::Float { crate::pyfmt::repr(v as f64) } else { v.to_string() }
+    }
+
+    /// The integer a cell there holds (`int(row[col])`), for a numeric or text cell.
+    pub fn as_int(self, t: &str) -> Option<i64> {
+        match self {
+            Kind::Float => Kind::float(t).filter(|x| x.is_finite()).map(|x| x.trunc() as i64),
+            _ => Kind::int(t),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -171,5 +264,18 @@ mod tests {
         let mut e = Frame::default();
         e.set_col("dtol_assemblies", vec![]);
         assert_eq!(e.cols, ["dtol_assemblies"]);
+    }
+
+    #[test]
+    fn typed_round_trip_as_pandas() {
+        // pandas 2.3.3: read_csv then to_csv of
+        // i\tf\tn\tb\tbn\ts\n+5\t0.10\t7\ttrue\tFalse\tx\n6\t1e-05\t\tFALSE\t\t1
+        // gives i\tf\tn\tb\tbn\ts\n5\t0.1\t7.0\tTrue\tFalse\tx\n6\t1e-05\t\tFalse\t\t1
+        let f = frame(&["i", "f", "n", "b", "bn", "s"], &[&["+5", "0.10", "7", "true", "False", "x"], &["6", "1e-05", "", "FALSE", "", "1"]]);
+        let k = f.kinds();
+        assert_eq!(k, [Kind::Int, Kind::Float, Kind::Float, Kind::Bool, Kind::Bool, Kind::Object]);
+        assert_eq!(f.to_csv_typed(&k), "i\tf\tn\tb\tbn\ts\n5\t0.1\t7.0\tTrue\tFalse\tx\n6\t1e-05\t\tFalse\t\t1\n");
+        assert_eq!((Kind::Float.int_cell(12), Kind::Int.int_cell(12), Kind::Object.int_cell(12)), ("12.0".into(), "12".into(), "12".into()));
+        assert_eq!(Kind::infer([None, None].into_iter()), Kind::Float);
     }
 }

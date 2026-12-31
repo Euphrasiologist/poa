@@ -30,6 +30,18 @@ pub fn check_organelles(organelles: &[String]) -> Result<()> {
 pub struct Assembly {
     pub species: String,
     pub ctg_fasta: PathBuf,
+    /// the run's assembly graph, if it has a non-empty one
+    pub gfa: Option<PathBuf>,
+}
+
+/// species_discovery.SpeciesFiles: the run a species directory holds (the best of its run
+/// prefixes) and that run's non-empty contig FASTA and GFA.
+#[derive(Debug, Clone)]
+pub struct SpeciesFiles {
+    pub species: String,
+    pub run_prefix: String,
+    pub ctg_fasta: Option<PathBuf>,
+    pub gfa: Option<PathBuf>,
 }
 
 fn size_if_nonempty(p: &Path) -> Option<u64> {
@@ -37,9 +49,9 @@ fn size_if_nonempty(p: &Path) -> Option<u64> {
 }
 
 /// species_discovery.resolve_species: the run prefix with the most of the four files, then the
-/// biggest contig FASTA, then the newest GFA (the first such prefix in sorted order); the
-/// assembly if that prefix has a non-empty contig FASTA (none for a missing directory).
-pub fn resolve_species(dir: &Path, organelle: &str) -> Result<Option<Assembly>> {
+/// biggest contig FASTA, then the newest GFA (the first such prefix in sorted order), with its
+/// non-empty files; none for a missing directory or one with no run.
+pub fn resolve_files(dir: &Path, organelle: &str) -> Result<Option<SpeciesFiles>> {
     if !dir.is_dir() {
         return Ok(None);
     }
@@ -79,11 +91,23 @@ pub fn resolve_species(dir: &Path, organelle: &str) -> Result<Option<Assembly>> 
         }
     }
     let Some((p, _)) = best else { return Ok(None) };
-    let fasta = dir.join(format!("{p}{}", suf("ctg_fasta")));
-    Ok(size_if_nonempty(&fasta).map(|_| Assembly {
+    let file = |k: &str| Some(dir.join(format!("{p}{}", suf(k)))).filter(|f| size_if_nonempty(f).is_some());
+    Ok(Some(SpeciesFiles {
         species: dir.file_name().unwrap().to_string_lossy().into_owned(),
-        ctg_fasta: fasta,
+        run_prefix: p.clone(),
+        ctg_fasta: file("ctg_fasta"),
+        gfa: file("gfa"),
     }))
+}
+
+/// The assembly in a species directory if its run has a non-empty contig FASTA (status ok).
+pub fn resolve_species(dir: &Path, organelle: &str) -> Result<Option<Assembly>> {
+    Ok(resolve_files(dir, organelle)?.and_then(assembly))
+}
+
+fn assembly(f: SpeciesFiles) -> Option<Assembly> {
+    let ctg_fasta = f.ctg_fasta?;
+    Some(Assembly { species: f.species, ctg_fasta, gfa: f.gfa })
 }
 
 /// qc_gate.qc_eligible_species: the (species, organelle) pairs whose status in
@@ -110,8 +134,9 @@ pub fn qc_eligible(root: &Path, statuses: &[String]) -> Result<Option<HashSet<(S
     Ok(Some(out))
 }
 
-/// targets.assemblies: the assemblies of `organelle` under the data root, by species name.
-pub fn assemblies(root: &Path, organelle: &str, qc: Option<&HashSet<(String, String)>>) -> Result<Vec<Assembly>> {
+/// species_discovery.discover_all: every species directory's run under the organelle's data
+/// root, by species name (a missing data root is an error, as in the Python).
+pub fn discover_all(root: &Path, organelle: &str) -> Result<Vec<SpeciesFiles>> {
     let data = root.join("data").join(data_dir(organelle));
     let mut dirs: Vec<PathBuf> = fs::read_dir(&data)
         .with_context(|| format!("reading {}", data.display()))?
@@ -121,13 +146,18 @@ pub fn assemblies(root: &Path, organelle: &str, qc: Option<&HashSet<(String, Str
     dirs.sort();
     let mut out = Vec::new();
     for d in dirs {
-        if let Some(a) = resolve_species(&d, organelle)?
-            && qc.is_none_or(|q| q.contains(&(a.species.clone(), organelle.to_string())))
-        {
-            out.push(a);
-        }
+        out.extend(resolve_files(&d, organelle)?);
     }
     Ok(out)
+}
+
+/// targets.assemblies: the assemblies of `organelle` under the data root, by species name.
+pub fn assemblies(root: &Path, organelle: &str, qc: Option<&HashSet<(String, String)>>) -> Result<Vec<Assembly>> {
+    Ok(discover_all(root, organelle)?
+        .into_iter()
+        .filter_map(assembly)
+        .filter(|a| qc.is_none_or(|q| q.contains(&(a.species.clone(), organelle.to_string()))))
+        .collect())
 }
 
 /// The counts targets.report logs, in its words ("failed=N" with N > 0 fails a stage of poa run).
