@@ -338,7 +338,7 @@ fn merged_aligned_length(intervals: HashMap<String, Vec<(i64, i64)>>) -> i64 {
 }
 
 /// shutil.which: the first executable of that name on PATH.
-fn which(name: &str) -> Option<PathBuf> {
+pub fn which(name: &str) -> Option<PathBuf> {
     use std::os::unix::fs::PermissionsExt;
     std::env::var_os("PATH")?
         .to_str()?

@@ -1,0 +1,65 @@
+# CI for the Rust poa (rust/): runs on every push to main and on every pull request.
+#   - debug cargo test on Linux and macOS (Apple silicon and Intel): overflow checks
+#   - a check with Rust 1.91, the rust-version in rust/Cargo.toml (mmat 0.4.0 needs it)
+# No Windows: poa and mmat use Unix-only file APIs, and Windows is not a release target.
+# The golden harness (dev/rustport/, 191 runs against the Python poa) needs the farm and is run
+# by hand. Release binaries are built separately, by release.yml, when a version tag is pushed.
+# The Python package has its own workflow, tests.yml.
+name: rust
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+
+defaults:
+  run:
+    working-directory: rust
+
+jobs:
+  test:
+    name: test ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux x86_64, os: ubuntu-latest }
+          - { name: macos apple silicon, os: macos-latest }
+          - { name: macos intel, os: macos-15-intel }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Test
+        run: cargo test --locked --no-fail-fast
+
+  msrv:
+    name: build with Rust 1.91 (rust-version)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.91"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: Check
+        run: cargo check --locked

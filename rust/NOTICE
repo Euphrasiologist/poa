@@ -1,0 +1,73 @@
+What the poa binary contains, and under which licences
+======================================================
+
+poa's own code is MIT (LICENSE). The binary also contains:
+
+  oatkDB's gene-family HMM databases   MIT (notice below)
+  plant.hmm, the rRNA models           barrnap 0.9's bacterial models (GPL-3.0) and
+                                       Rfam RF00001 (notice below)
+  mmhm-trnascan                        a Rust port of tRNAscan-SE 2.0, GPL-3.0-or-later
+  mmhm                                 Rust ports of HMMER 3.4 and Infernal 1.1.5,
+                                       MIT and BSD-3-Clause
+  other Rust crates                    see Cargo.lock in the source
+
+Its licence is thus MIT AND GPL-3.0; the GPL text is in
+LICENSE-GPL-3.0. The source is at https://github.com/Euphrasiologist/poa.
+
+The two notices below are src/poa/data/oatkdb/NOTICE and src/poa/data/rrna/NOTICE
+of the source, as they are.
+
+
+oatkDB gene-family HMM databases
+================================
+
+viridiplantae_mito_v20250217.fam.gz and viridiplantae_pltd_v20260928.fam.gz
+were built with the `oatkdb` script from OatkDB (https://github.com/c-zhou/OatkDB)
+from NCBI GenBank Viridiplantae (taxid 33090) organelle genomes:
+
+  oatkdb ... -o viridiplantae_mito_v20250217 33090 mitochondrion
+  oatkdb -j 5 -t 10 -c 11 -o viridiplantae_pltd_v20260928 33090 chloroplast
+
+poa decompresses and hmmpress-es them into its cache on first use
+(poa.pipeline.common.oatkdb). OatkDB is distributed under the following licence:
+
+MIT License
+
+Copyright (c) 2023 c-zhou
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+Plant rRNA HMMs (plant.hmm)
+===========================
+
+Used by poa's rRNA calling (pipeline/denovo_annotation/rrna_nhmmer.py,
+a port of barrnap 0.9's `--kingdom plant` mode). Four nhmmer models:
+
+  16S_rRNA, 23S_rRNA, 5S_rRNA   identical to db/bac.hmm of barrnap 0.9
+                                (Torsten Seemann, https://github.com/tseemann/barrnap,
+                                GPL-3.0); 16S is Rfam RF00177, 5S Rfam RF00001
+  5S_rRNA_all_life              Rfam RF00001 (5S ribosomal RNA), all-life
+                                model, https://rfam.org/family/RF00001 -
+                                added because barrnap's bacterial 5S misses
+                                plant organellar 5S (barrnap issue #2)
+
+Plant organellar rRNAs are bacterial-like, so the bacterial models find the
+mitochondrial rrn18/rrn26 and plastid rrn16/rrn23 genes; denovo_annotation
+renames the hits per organelle.

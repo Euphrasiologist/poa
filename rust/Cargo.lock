@@ -349,7 +349,7 @@ dependencies = [
  "anyhow",
  "flate2",
  "libc",
- "mmft",
+ "mmft 0.9.0",
  "thiserror",
 ]
 
@@ -370,13 +370,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "mmft"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "642e48e5e8de4f4797afb50b203ea6e2349861b817b508e42c9cbcc7599d22d0"
+dependencies = [
+ "anyhow",
+ "flate2",
+ "itoa",
+ "libdeflater",
+ "memchr",
+ "memmap2",
+ "mm-io",
+ "zstd",
+]
+
+[[package]]
 name = "mmhm"
-version = "0.1.4"
-source = "git+file:///software/team301/mmhm?rev=e1995cdbc3531c98d13d64b443df0cbf2216534a#e1995cdbc3531c98d13d64b443df0cbf2216534a"
+version = "0.1.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "aec5fb4bcb93f8678e25720dfa9e0f3cf9de53754eeb0d3b7e41a3559c29514d"
 dependencies = [
  "memchr",
  "mm-io",
- "mmft",
+ "mmft 0.10.0",
  "rayon",
  "xxhash-rust",
 ]
@@ -384,7 +401,8 @@ dependencies = [
 [[package]]
 name = "mmhm-trnascan"
 version = "0.1.0"
-source = "git+file:///software/team301/mmhm?rev=e1995cdbc3531c98d13d64b443df0cbf2216534a#e1995cdbc3531c98d13d64b443df0cbf2216534a"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8917d1408b45e17ab21d4f354135d55f712e2680d38ed0520184f378a50af728"
 dependencies = [
  "memchr",
  "mmhm",
@@ -417,7 +435,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "poa"
-version = "0.4.0-dev.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "clap",

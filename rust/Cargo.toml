@@ -1,13 +1,21 @@
 [package]
 name = "poa"
-version = "0.4.0-dev.0"
+version = "0.4.0"
 edition = "2024"
-rust-version = "1.89"
-description = "Plant organelle annotator: mitochondrial and plastid genes, RNA editing, spliced genes, GFF3 (the Rust port of poa run, in progress)"
+rust-version = "1.91"
+description = "Plant organelle annotator: mitochondrial and plastid genes, RNA editing, spliced genes, GFF3"
 repository = "https://github.com/Euphrasiologist/poa"
 # poa's code is MIT; the oatkDB and rRNA data it embeds, and mmhm-trnascan (a port of tRNAscan-SE), are GPL-3.0
 license = "MIT AND GPL-3.0-or-later"
+# not on crates.io: build.rs packs references from ../src/poa/pipeline, outside the crate; release
+# binaries come from cargo-dist (dist-workspace.toml at the repo root)
 publish = false
+
+[package.metadata.dist]
+dist = true
+# into each archive beside the binary: what it embeds under which licence, and the MIT licence
+# (dist finds rust/LICENSE-GPL-3.0 itself, and then no longer looks at the root LICENSE)
+include = ["NOTICE", "../LICENSE"]
 
 [dependencies]
 anyhow = "1"
@@ -18,9 +26,9 @@ gfatk = { version = "=0.9.0", default-features = false }
 # poa run sends each stage's output (and that of the programs it runs) to its log: dup2 on fds 1 and 2
 libc = "0.2"
 memchr = "2"
-# mmhm at a fixed commit of the local repo until it is pushed (then its GitHub URL, then crates.io)
-mmhm = { git = "file:///software/team301/mmhm", rev = "e1995cdbc3531c98d13d64b443df0cbf2216534a", default-features = false }
-mmhm-trnascan = { git = "file:///software/team301/mmhm", rev = "e1995cdbc3531c98d13d64b443df0cbf2216534a" }
+# nhmmscan, nhmmer and cmsearch (HMMER 3.4 and Infernal 1.1.5, byte for byte), and tRNAscan-SE 2.0 on them
+mmhm = { version = "=0.1.5", default-features = false }
+mmhm-trnascan = "=0.1.0"
 # the release the Python poa 0.3.5 runs (its library is unchanged since)
 orfedit = "=0.2.2"
 # blastn -task dc-megablast for the cross_align search of the transfers stage, as a library
@@ -32,3 +40,7 @@ transsplice = "=0.3.5"
 
 [build-dependencies]
 flate2 = "1"
+
+# The profile that 'dist' builds release binaries with
+[profile.dist]
+inherits = "release"

@@ -1,15 +1,21 @@
-//! poa: the Rust port of `poa run`, in progress. `poa run` annotates one sample as the Python
-//! poa's does; `poa stage ...` runs single stages of it on a work directory the Python poa set up,
-//! so that the port's golden harness (dev/rustport/) can swap them in one by one.
+//! poa: the plant organelle annotator. `poa run` annotates one sample as the Python poa's does,
+//! byte for byte; `poa check` reports the one external program it can use (minimap2) and unpacks
+//! the embedded references. The hidden `poa stage ...` runs single stages of `poa run` on a work
+//! directory the Python poa set up, so that the port's golden harness (dev/rustport/) can swap
+//! them in one by one.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
-use poa::{data, denovo, editing, gff, low_depth, run, sample_qc, splicing, transfers, unitig_coords};
+use poa::{check, data, denovo, editing, gff, low_depth, run, sample_qc, splicing, transfers, unitig_coords};
 
 #[derive(Parser)]
-#[command(name = "poa", version, about = "Plant organelle annotator (Rust port, in progress)")]
+#[command(
+    name = "poa",
+    version,
+    about = "Plant organelle annotator: mitochondrial and plastid genes, RNA editing, spliced genes, GFF3"
+)]
 struct Cli {
     #[command(subcommand)]
     cmd: Cmd,
@@ -19,8 +25,10 @@ struct Cli {
 enum Cmd {
     /// Annotate one sample's mito and/or plastid assembly
     Run(Box<RunCli>),
+    /// Check the external program poa run can use (minimap2) and the embedded references
+    Check,
     /// One stage of poa run on a work directory (OUTDIR/work) set up by the Python poa
-    #[command(subcommand)]
+    #[command(subcommand, hide = true)]
     Stage(Stage),
     /// tRNAscan-SE itself (mmhm-trnascan): the tRNA stage runs each scan in a process of its own
     #[command(name = "tRNAscan-SE", hide = true, disable_help_flag = true, disable_version_flag = true)]
@@ -266,8 +274,16 @@ fn pool(threads: usize) {
 }
 
 fn main() -> ExitCode {
+    // End quietly on a closed pipe (`poa check | head`), as command-line tools do, rather than
+    // panic in println!: Rust starts with SIGPIPE ignored. poa never writes into a pipe to a
+    // program it runs (it only reads tRNAscan-SE's stderr), so nothing else changes.
+    // SAFETY: called first, before any thread starts; SIG_DFL is a valid disposition.
+    unsafe {
+        libc::signal(libc::SIGPIPE, libc::SIG_DFL);
+    }
     let r = match Cli::parse().cmd {
         Cmd::TrnascanSe { args } => std::process::exit(denovo::trnascan::trnascan_se(args)),
+        Cmd::Check => return ExitCode::from(check::check()),
         Cmd::Run(a) => match run::run(&a.args()) {
             Ok(code) => return ExitCode::from(code),
             Err(e) => Err(e),

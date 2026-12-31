@@ -102,7 +102,7 @@ def check_tools() -> int:
         except (OSError, subprocess.CalledProcessError) as e:
             ok = False
             print(f"  FAILED   {organelle:13} {e}")
-    print("all good" if ok else "missing pieces above - see README.md, Install")
+    print("all good" if ok else "missing pieces above - see docs/python.md, Install")
     return 0 if ok else 1
 
 

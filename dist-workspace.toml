@@ -1,0 +1,17 @@
+# Config for 'dist' (cargo-dist): binaries of the Rust poa (rust/) for GitHub releases, built by
+# .github/workflows/release.yml when a version tag is pushed. The crate lives in rust/, beside the
+# Python package, hence this file at the root rather than a block in a root Cargo.toml.
+# After editing, run `dist generate` and check with `dist generate --check` and `dist plan`.
+[workspace]
+members = ["cargo:rust"]
+
+[dist]
+# The preferred dist version to use in CI (Cargo.toml SemVer syntax)
+cargo-dist-version = "0.34.0"
+# CI backends to support
+ci = "github"
+# The installers to generate for each app
+installers = []
+# Target platforms to build apps for (Rust target-triple syntax); no Windows: poa and mmat use
+# Unix-only file APIs (dup2, read_exact_at)
+targets = ["aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu"]

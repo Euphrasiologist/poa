@@ -1,7 +1,11 @@
-//! poa: the Rust port of the plant organelle annotator's `poa run`.
+//! poa: the plant organelle annotator. `poa run` annotates one sample's mitochondrial and/or
+//! plastid assembly: gene calls, RNA-editing-aware ORFs, spliced genes, GFF3 and a QC table.
 //!
-//! The target is the Python poa's output, byte for byte (dev/rustport/ has the golden harness).
-//! Each module ports one part of the Python pipeline and says which.
+//! This is the Rust port of the Python poa's `poa run`, and its target is the Python poa's output,
+//! byte for byte (dev/rustport/ has the golden harness). Each module ports one part of the Python
+//! pipeline and says which.
+
+pub mod check;
 
 pub mod data;
 pub mod denovo;

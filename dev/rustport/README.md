@@ -170,3 +170,30 @@ against 1,476 s, spliced genes 8,234 against 9,848 s. Peak memory is higher, med
 `--cross-align` needs no BLAST+; a missing input exits with status 2 and a usage message from clap, as click does.
 The only program it runs is minimap2, for the QC table's cross-organelle check (tRNAscan-SE is the binary's own hidden
 `tRNAscan-SE` command).
+
+Step 4 (2026-12-31), the dataset-scale stages: not ported, as the plan has it ("optional external tools for now,
+ported later if wanted"). They are the hand-run scripts over a whole dataset of `data/{mito,plastid}/<Species>/`
+assemblies, not part of `poa run`: `qc_basic_stats/src/01-05` (gfatk stats, seqkit, gfatools, the gene matrix, the
+core-gene list and the dataset QC gate, which judges each assembly against the rest of the dataset) and
+`linearize/src/01-07` (gfatk linear; read recruitment with minimap2 and samtools, GraphAligner and gfatk resolve on
+the targets that oatk could not resolve; promotion and reannotation). They stay in the Python package and call those
+programs as before, and the Python `poa check` still lists them. `qc_reference.py` (the core genes and genus sizes
+`poa run` embeds) is reference building, which stays in Python by the plan. Porting them would mean a golden set at
+dataset scale, and for tier 2 of linearize a run over the raw reads (about 24 TB for the DToL set); they would still
+need minimap2, samtools and GraphAligner.
+
+Step 5 (2026-12-31), the 0.4.0 release prep. The crate uses mmhm 0.1.5 and mmhm-trnascan 0.1.0 from crates.io in
+place of the local path, and gains `poa check` (rust/src/check.rs: minimap2, the only program it can run, and the
+embedded references unpacked into the cache), a SIGPIPE reset so `poa check | head` ends quietly rather than
+panicking in `println!`, and rust/tests/cli.rs (help and version, check, the closed pipe, a missing input). Built and
+tested as `build_poa_rs.sh` (30 lib tests and 4 CLI tests in release, the lib tests in debug), frozen as
+`poa-rs-80637193`, pipeline hash 9cb906ef0a8977ce as in Step 3. Rerun on that binary (tag `rust_040`): 191 compared,
+162 byte-identical, 29 identical but for orfedit's block order, 0 differ. `bench_speed.sh` timed the Python poa 0.3.5
+and the binary in one job on one node, one thread, five cases (the README's table): 1.5 to 5.6 times faster, peak
+memory 34 to 72% higher. Releases: cargo-dist 0.34.0 (`dist-workspace.toml` at the repo root, `members =
+["cargo:rust"]`), targets aarch64-apple-darwin, x86_64-apple-darwin and x86_64-unknown-linux-gnu; no Windows, as mmat
+uses Unix file APIs. Each archive holds `poa`, README.md, CHANGELOG.md, LICENSE (MIT), rust/LICENSE-GPL-3.0 and
+rust/NOTICE (what the binary embeds and under which licence). A local `dist build` gave an 8.0 MB tar.xz with a 19 MB
+binary that needs glibc 2.34. `.github/workflows/rust.yml` runs `cargo test --locked` on Linux and both macOS runners,
+plus `cargo check` on Rust 1.91: mmat 0.4.0 declares rust-version 1.91, which a clean-clone dry run found (the crate
+first said 1.89). `recipe/` builds the binary with `cargo install` for bioconda (on hold).

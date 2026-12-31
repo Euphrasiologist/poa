@@ -1,0 +1,14 @@
+# poa documentation
+
+| File | What it covers |
+|---|---|
+| [qc.md](qc.md) | the pass/flag/fail rules of `<name>.qc.tsv`, and where they come from |
+| [gene-models.md](gene-models.md) | frameshift calls, exon placement, gene starts and ends, genes across a circular contig's origin, and how well each was checked |
+| [lineages.md](lineages.md) | the six reference lineages: how one is chosen, what each is built from, held-out results |
+| [organelle-transfers.md](organelle-transfers.md) | `--cross-search` and `--cross-align`: the other organelle's genes, and stretches shared with it |
+| [reference-data.md](reference-data.md) | the oatkDB databases, rRNA models, exon templates and editing profiles poa reads |
+| [python.md](python.md) | the Python package: install, the stages run on a whole dataset, tests, modules |
+
+The pipeline's modules have READMEs of their own under `src/poa/pipeline/`, and the reports in
+`reports/` hold the benchmarks against PMGA and PGA. `dev/rustport/README.md` records how the
+Rust binary was checked against the Python poa.

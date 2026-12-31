@@ -1,6 +1,35 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (Parablechnum)
+
+poa is one Rust binary. `poa run` in Rust (`rust/`) writes what the Python
+poa writes, byte for byte: on the 191 runs of the port's golden harness
+(the Arabidopsis test data, 19 RefSeq mitogenomes, 53 RefSeq plastomes,
+108 Darwin Tree of Life assemblies, 88 of them with their graphs, and 10
+runs with `--cross-search --cross-align`), 162 are
+identical and 29 differ only in the order of orfedit's mito and plastid
+blocks, which varies from run to run in the Python poa too. It needs no
+HMMER, tRNAscan-SE, Infernal, orfedit, transsplice, gfatk or BLAST+: they
+run inside it, and the references are in it. Release binaries for Linux
+x86-64 and macOS. The Python package stays, for development and for
+building the references.
+
+- `poa run` in Rust: gene calling (nhmmscan and nhmmer through mmhm 0.1.5;
+  tRNAscan-SE through mmhm-trnascan 0.1.0, as a process of the binary's
+  own), editing (orfedit 0.2.2), spliced genes (transsplice 0.3.5), GFF
+  export, unitig coordinates, low-depth paths, transfers, the QC table
+  (gfatk 0.9.0) and origin moves, all as libraries in one process.
+- `--cross-align` aligns with mmat 0.4.0's dc-megablast in place of BLAST+:
+  the same tables on the 10 golden runs that use it.
+- The one external program left is minimap2, for the QC table's
+  cross-organelle check; without it that check reads not assessed, as in
+  the Python poa. `poa check` reports it and unpacks the references.
+- Summed over the 191 runs on one thread, 17,205 s against the Python's
+  28,054 s; median peak memory 1,150 MB against 816 MB.
+- The dataset-scale stages (`linearize`, the dataset QC scripts 01-05)
+  stay in the Python package, calling gfatk, minimap2, samtools and
+  GraphAligner as before.
+- The Python poa is 0.4.0 too, with the changes below.
 
 - gfatk 0.9.0 (`environment.yml`, `install.sh`, the recipe). Its `stats`
   calls a subgraph circular when a closed walk runs through it, reading
