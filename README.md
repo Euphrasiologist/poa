@@ -14,7 +14,7 @@ It grew out of a need to annotate over 300 mitogenomes for a recent
 ## Install
 
 Bioconda doesn't yet have poa's own Rust tools at the versions it needs
-(gfatk 0.7.0, orfedit 0.2.2, transsplice 0.3.5; on 2026-12-01 it had 0.6.3,
+(gfatk 0.9.0, orfedit 0.2.2, transsplice 0.3.5; on 2026-12-01 it had 0.6.3,
 0.2.1 and 0.3.3, with the updates awaiting review), so for now these come
 from crates.io and everything else from conda-forge and bioconda:
 

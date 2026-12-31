@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- gfatk 0.9.0 (`environment.yml`, `install.sh`, the recipe). Its `stats`
+  calls a subgraph circular when a closed walk runs through it, reading
+  each link on a consistent strand; 0.7.0 followed links only as written
+  and called most organelle subgraphs not circular. The QC table's
+  `n_fragment_subgraphs` (in `poa run` and the dataset gate) counts every
+  subgraph but closed circles near the median depth, so it falls: on the
+  180 graphs of the Rust port's test set, 144 subgraphs are now circular
+  and 143 graphs count fewer fragments (mostly 1 -> 0). Nothing else poa
+  reads from `gfatk stats` changed, and `resolve` is byte for byte the same.
 - `environment.yml` pins graphaligner 1.0.17: 1.0.20 needs a protobuf
   built for python <= 3.9, and the environment did not solve with it.
 - `install.sh` installs gfatk, orfedit and transsplice into the active
