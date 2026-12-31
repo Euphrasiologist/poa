@@ -45,7 +45,7 @@ dependencies:
   - graphaligner=1.0.17
 
   # this project's own tools
-  - gfatk=0.7.0
+  - gfatk=0.9.0
   - orfedit=0.2.2
   - transsplice=0.3.5
 

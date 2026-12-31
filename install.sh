@@ -16,7 +16,7 @@ fi
 root=()
 if [ -n "${CONDA_PREFIX:-}" ]; then root=(--root "$CONDA_PREFIX"); fi
 echo "[info] installing gfatk, orfedit, transsplice via cargo${CONDA_PREFIX:+ into $CONDA_PREFIX}..."
-cargo install --locked ${root[@]+"${root[@]}"} gfatk@0.7.0
+cargo install --locked ${root[@]+"${root[@]}"} gfatk@0.9.0
 cargo install --locked ${root[@]+"${root[@]}"} orfedit@0.2.2
 cargo install --locked ${root[@]+"${root[@]}"} transsplice@0.3.5
 
