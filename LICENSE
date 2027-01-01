@@ -21,5 +21,5 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 Bundled third-party data keeps its own licence - see the NOTICE files:
-src/poa/data/oatkdb/NOTICE (OatkDB, MIT) and src/poa/data/rrna/NOTICE
+data/oatkdb/NOTICE (OatkDB, MIT) and data/rrna/NOTICE
 (barrnap's rRNA models, GPL-3.0; Rfam RF00001).

@@ -1,114 +1,75 @@
-# The Python poa
+# Building the references
 
-The Python package in this repository is the pipeline poa began as. Its
-`poa run` writes the same files as the Rust binary (byte for byte on the
-191 test runs of `dev/rustport/`), and it holds what the binary does not:
-the dataset-scale stages (`qc_basic_stats` 01-05, `linearize`) and the
-scripts that build the references. It runs HMMER, tRNAscan-SE, orfedit,
-transsplice, gfatk and BLAST+ as programs, where the binary has them
-built in.
+poa is the Rust binary. The Python in `src/poa` builds the reference profiles and tables that
+the binary embeds: everything under `data/pipeline/` (see [reference-data.md](reference-data.md)).
+You only need it to rebuild or extend those references, for example for a new lineage. The
+builders read and write `data/pipeline/` of the checkout they run from, so the package is
+installed editable.
+
+The Python pipeline that poa was ported from (`poa run`, the dataset stages and their tests)
+is in the repository's history up to tag 0.4.0. Its module READMEs, with the reasoning behind
+each method, are in [modules/](modules/).
 
 ## Install
-
-Every tool it runs is on conda-forge and bioconda (gfatk 0.9.0, orfedit
-0.2.2 and transsplice 0.3.5 among them), so one environment holds them:
 
 ```bash
 git clone https://github.com/Euphrasiologist/poa.git
 cd poa
-conda env create -f environment.yml      # or mamba
-conda activate poa
-pip install .
-poa check          # ends "all good"
+conda env create -f environment.yml      # python, pandas, biopython, mafft, orfedit
+conda activate poa-references
+pip install -e .
 ```
 
-To try it on the bundled test data (about a minute):
+`00a_fetch_references.py` and `00b_build_lineage_profiles.py --fetch` download GenBank records
+from NCBI.
+
+## The builders
+
+| Script (under `src/poa/pipeline/`) | Writes (under `data/pipeline/`) | From |
+|---|---|---|
+| `trans_splicing/src/00a_fetch_references.py [--lineage L] [--organelle O]` | `trans_splicing/reference/genbank/`, `raw/` (or the lineage's or the plastid's) | NCBI RefSeq genomes listed in `reference_genes.py` |
+| `trans_splicing/src/00_build_exon_profiles.py [--lineage L] [--organelle O]` | the exon and whole-gene templates `transsplice` runs with (`profiles/`) | `raw/`, `raw_rna/` and `junctions.tsv` |
+| `editing/src/00b_build_lineage_profiles.py --lineage L [--organelle O]` | a lineage's orfedit profiles (`editing/reference/lineages/L/`, `profiles_refseq/`) | the cached GenBank records and RNA-edited genes |
+| `editing/src/00_build_reference_profiles.py` | orfedit profiles from a dataset's own gene calls | a data root's `annotation/results/genes/` |
+| `trans_splicing/src/02_bootstrap_refine.py` | refined angiosperm `whole_gene.pssm` | a dataset's reconstructed genes (below) |
+| `python -m poa.pipeline.editing.frameshift_reference EDITING [RECONSTRUCTED]` | `editing/reference/frameshifts_dtol.tsv` | a dataset's frameshifts (below) |
+| `python -m poa.pipeline.trans_splicing.column_mask GENES --lineage L` | a lineage's whole-gene column mask | reconstructed genes |
+
+Each script's `--help` has the details, and the module docstrings explain the choices. The
+lineages and their genomes are listed in `trans_splicing/reference_genes.py`, and the lineage
+directories under `data/pipeline/` have READMEs giving their sources.
+
+After changing anything under `data/pipeline/`, rebuild the binary (`cargo build --release` in
+`rust/`). `build.rs` packs the files again, and their hash names a new cache directory, so the
+old unpacked copy is not reused. To try references without rebuilding, point
+`POA_PIPELINE_DIR` at a `data/pipeline` directory.
+
+## Inputs from poa run
+
+Three builders learn from a whole dataset. They read tables that `poa run` writes per sample,
+joined into one file with a single header (each table has a `species` column):
 
 ```bash
-M=tests/data/mito/Arabidopsis_thaliana/Arabidopsis_thaliana.mito
-P=tests/data/plastid/Arabidopsis_thaliana/Arabidopsis_thaliana.k1001.s31.c100.pltd
-poa run --mito $M.ctg.fasta.gz --mito-gfa $M.gfa.gz \
-        --pltd $P.ctg.fasta.gz --pltd-gfa $P.gfa.gz \
-        -n Arabidopsis_thaliana -o test_out -t 4
+# the editing and reconstruction frameshifts of every sample, with the default lineage's profiles
+awk 'FNR > 1 || NR == 1' runs/*/tables/frameshifts.tsv > frameshifts.tsv
+awk 'FNR > 1 || NR == 1' runs/*/tables/reconstructed_frameshifts.tsv > reconstructed_frameshifts.tsv
+python -m poa.pipeline.editing.frameshift_reference frameshifts.tsv reconstructed_frameshifts.tsv
+
+# 02_bootstrap_refine.py reads ROOT/analysis/trans_splicing/results/reconstructed_genes.tsv and
+# the lineage of each species from ROOT/analysis/editing/results/lineage.tsv
+mkdir -p ROOT/analysis/trans_splicing/{results,work} ROOT/analysis/editing/results
+awk 'FNR > 1 || NR == 1' runs/*/tables/reconstructed_genes.tsv > ROOT/analysis/trans_splicing/results/reconstructed_genes.tsv
+awk 'FNR > 1 || NR == 1' runs/*/tables/lineage.tsv > ROOT/analysis/editing/results/lineage.tsv
+PLANT_ORGANELLE_DATA_ROOT=ROOT python src/poa/pipeline/trans_splicing/src/02_bootstrap_refine.py
 ```
-
-If conda cannot find one of gfatk, orfedit and transsplice at those
-versions, leave them out of the environment and build them from crates.io
-into it (Rust 1.85 or newer, from rustup: conda-forge's is too old to
-install alongside the rest):
-
-```bash
-grep -vE '^\s*- (gfatk|orfedit|transsplice)=' environment.yml > environment.no-rust-tools.yml
-conda env create -f environment.no-rust-tools.yml
-conda activate poa
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-source "$HOME/.cargo/env"
-./install.sh       # into the active environment's bin/ (else ~/.cargo/bin)
-pip install .
-```
-
-That route takes 3-4 minutes and about 3 GB of disk, most of it conda's
-package cache, and was tested from a fresh clone on Linux x86-64 through
-`poa check` and a run. The one-environment route above was checked as far
-as conda's solve, on Linux x86-64.
-
-## Stage by stage, on a whole dataset
-
-The stages are scripts in the installed package
-(`python3 -c 'import poa; print(poa.PIPELINE_DIR)'`) that run against a
-**data root**: a directory containing `data/mito/<species>/` and
-`data/plastid/<species>/` with each species' `*.ctg.fasta` (and,
-optionally, `.gfa`). Results and work files go under the data root's
-`analysis/`. Point at it with `PLANT_ORGANELLE_DATA_ROOT`, or run from
-inside it. In order (`tests/smoke/run_smoke.sh` has the exact commands):
-
-```
-qc_basic_stats 01-05 -> denovo_annotation 00-04 -> editing 01 ->
-trans_splicing 01 -> unitig_coords 00-01 -> qc_basic_stats 06 -> gff_export 01
-```
-
-`denovo_annotation 05` (`05_organelle_transfers.py`, what `poa run
---cross-search` and `--cross-align` run) is optional, after
-`denovo_annotation 00` and before `gff_export 01`.
-
-The dataset QC gate (`qc_basic_stats` 01-05) and `linearize` (gfatk
-linear; read recruitment with minimap2 and samtools, GraphAligner and
-gfatk resolve) are only in the Python package; see their READMEs under
-`src/poa/pipeline/`.
 
 ## Tests
 
 ```bash
-python3 -m unittest discover tests            # unit tests
-tests/smoke/run_smoke.sh [DATA_ROOT] [THREADS] # end to end, installed poa
+python -m unittest discover -s tests -p "test_*.py"
 ```
 
-GitHub Actions runs the unit tests on Python 3.10 and 3.12 on every push
-(`.github/workflows/tests.yml`); they need only poa's Python dependencies,
-and the few that call an external tool skip themselves without it.
-
-The smoke test builds a fresh data root from `tests/data/` (Arabidopsis
-thaliana mito and plastid oatk assemblies, DToL ddAraThal4), runs the
-pipeline above on it, and checks the mito GFF against RefSeq NC_037304.1
-with `tests/smoke/check_arabidopsis.py`: gene content, exon structure and
-editing-aware protein identity, with thresholds set just below the
-dataset repo's own results so regressions fail. It then runs `poa run` on
-the same inputs and requires identical GFFs. About 12 minutes on 8 cores.
-
-## Modules
-
-Each has its own README under `src/poa/pipeline/<module>/`:
-
-| module | what it does |
-|---|---|
-| `qc_basic_stats` | per-assembly `pass`/`flag`/`fail` - the annotation stages filter against this by default |
-| `denovo_annotation` | core gene calling (nhmmscan + tRNAscan-SE + barrnap) |
-| `editing` | RNA-editing-aware ORF finding/correction (`orfedit`) |
-| `trans_splicing` | reconstructs spliced genes (trans: `nad1`/`nad2`/`nad5`/`rps3`; cis: `nad4`/`nad7`/`ccmFc`/`cox2`/`rpl2`/`rps10`) from their exons (`transsplice`) |
-| `linearize` | `gfatk`-based assembly-graph resolution to a linear sequence |
-| `unitig_coords` | maps every GFA unitig onto the linearised contigs, so annotations can be given in unitig coordinates |
-| `gff_export` | merges the above into one standardised GFF3 per species, contig- and unitig-level |
-
-Every module works on a whole data root by default and takes a
-`--species-list` for a subset. The LSF/`bsub` examples in these READMEs
-are one cluster's convention for running at scale, not a requirement.
+These tests cover the profile maths, the lineage tables and the bundled references. GitHub
+Actions runs them on Python 3.10 and 3.12 on every push (`.github/workflows/tests.yml`). The
+binary has its own tests in `rust/`. The comparison of the binary with the Python pipeline
+(`dev/rustport/`) runs on a frozen copy of the Python.

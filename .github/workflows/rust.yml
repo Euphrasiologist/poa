@@ -4,7 +4,7 @@
 # No Windows: poa and mmat use Unix-only file APIs, and Windows is not a release target.
 # The golden harness (dev/rustport/, 191 runs against the Python poa) needs the farm and is run
 # by hand. Release binaries are built separately, by release.yml, when a version tag is pushed.
-# The Python package has its own workflow, tests.yml.
+# The reference builders (the Python in src/poa) have their own workflow, tests.yml.
 name: rust
 
 on:

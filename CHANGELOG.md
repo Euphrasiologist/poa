@@ -19,6 +19,14 @@
 - `poa check` reports GraphAligner and oatk's pathfinder too, the programs `poa dataset` runs.
   When minimap2, GraphAligner or pathfinder is not on PATH, `poa dataset` and `poa check` look for
   it where the Python poa did.
+- The Python pipeline is removed: `poa run` and the dataset stages in Python, their tests, the
+  smoke test and `install.sh`. It is at tag 0.4.0, and the modules' READMEs are kept in
+  docs/modules/. What stays in `src/poa` is the Python that builds the references, as the
+  `poa-references` package (install it editable; docs/python.md), with its 44 tests.
+  `frameshift_reference` and `02_bootstrap_refine.py` read `poa run`'s per-sample tables joined.
+- The reference data moved from `src/poa/data/` and `src/poa/pipeline/*/reference/` to `data/`
+  and `data/pipeline/`. The files inside are unchanged, so the embedded archive and its cache
+  directory are the same as 0.4.0's.
 
 ## 0.4.0 (Parablechnum)
 

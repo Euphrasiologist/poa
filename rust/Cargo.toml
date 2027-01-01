@@ -7,7 +7,7 @@ description = "Plant organelle annotator: mitochondrial and plastid genes, RNA e
 repository = "https://github.com/Euphrasiologist/poa"
 # poa's code is MIT; the oatkDB and rRNA data it embeds, and mmhm-trnascan (a port of tRNAscan-SE), are GPL-3.0
 license = "MIT AND GPL-3.0-or-later"
-# not on crates.io: build.rs packs references from ../src/poa/pipeline, outside the crate; release
+# not on crates.io: build.rs packs references from ../data/pipeline, outside the crate; release
 # binaries come from cargo-dist (dist-workspace.toml at the repo root)
 publish = false
 

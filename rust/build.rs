@@ -1,4 +1,4 @@
-//! Packs the reference data the port reads at run time, from the Python poa's src/poa/pipeline/,
+//! Packs the reference data the port reads at run time, from the repository's data/pipeline/,
 //! into one gzipped archive in OUT_DIR, which src/data.rs embeds, with a hash of it that names the
 //! directory it is unpacked into. Each file: its path under pipeline/ (u32 length, bytes), then its
 //! contents (u64 length, bytes).
@@ -7,7 +7,7 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::{env, fs};
 
-/// (directory under src/poa/pipeline, whether a file under it, by its path there, is packed)
+/// (directory under data/pipeline, whether a file under it, by its path there, is packed)
 const PARTS: &[(&str, fn(&str) -> bool)] = &[
     // editing profiles of every lineage; the DToL frameshift table
     ("editing/reference", |p| p.ends_with(".pssm") || p.ends_with(".tsv")),
@@ -33,7 +33,7 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 fn main() {
-    let pipeline = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../src/poa/pipeline");
+    let pipeline = Path::new(&env::var("CARGO_MANIFEST_DIR").unwrap()).join("../data/pipeline");
     println!("cargo:rerun-if-changed=build.rs");
     let mut files = Vec::new();
     for (dir, wanted) in PARTS {

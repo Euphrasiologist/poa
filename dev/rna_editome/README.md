@@ -1,5 +1,8 @@
 # RNA-seq editomes for reference building
 
+> The Python pipeline these scripts import was removed after 0.4.0: run them from a checkout of
+> tag 0.4.0. The references they made are now under `data/pipeline/` (was `src/poa/pipeline/`).
+
 The scripts that made the fern references in
 `src/poa/pipeline/trans_splicing/reference/lineages/fern/raw_rna/` and
 `src/poa/pipeline/editing/reference/lineages/fern/rna_proteins.fasta`

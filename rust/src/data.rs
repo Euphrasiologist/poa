@@ -1,6 +1,6 @@
-//! The reference data poa embeds, and where it is unpacked: common/oatkdb.py and
-//! denovo_annotation/rrna_nhmmer.py of the Python poa, and the run-time part of its pipeline/
-//! directory (build.rs packs it).
+//! The reference data poa embeds, and where it is unpacked: the repository's data/ (oatkDB, the
+//! rRNA models, and under data/pipeline/ the reference files build.rs packs). Ported from
+//! common/oatkdb.py and denovo_annotation/rrna_nhmmer.py of the Python poa (up to 0.4.0).
 
 use std::fs;
 use std::io::Read;
@@ -8,18 +8,18 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
-/// oatkDB's gene-family databases (see src/poa/data/oatkdb/NOTICE).
+/// oatkDB's gene-family databases (see data/oatkdb/NOTICE).
 const MITO_FAM: (&str, &[u8]) = (
     "viridiplantae_mito_v20250217",
-    include_bytes!("../../src/poa/data/oatkdb/viridiplantae_mito_v20250217.fam.gz"),
+    include_bytes!("../../data/oatkdb/viridiplantae_mito_v20250217.fam.gz"),
 );
 const PLTD_FAM: (&str, &[u8]) = (
     "viridiplantae_pltd_v20260928",
-    include_bytes!("../../src/poa/data/oatkdb/viridiplantae_pltd_v20260928.fam.gz"),
+    include_bytes!("../../data/oatkdb/viridiplantae_pltd_v20260928.fam.gz"),
 );
-/// barrnap's bacterial 16S/23S/5S models and Rfam's RF00001 (see src/poa/data/rrna/NOTICE).
-pub const PLANT_HMM: &[u8] = include_bytes!("../../src/poa/data/rrna/plant.hmm");
-/// The reference files of src/poa/pipeline/ the port reads (build.rs), and a hash of them.
+/// barrnap's bacterial 16S/23S/5S models and Rfam's RF00001 (see data/rrna/NOTICE).
+pub const PLANT_HMM: &[u8] = include_bytes!("../../data/rrna/plant.hmm");
+/// The reference files of data/pipeline/ the port reads (build.rs), and a hash of them.
 const PIPELINE_GZ: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/pipeline.bin.gz"));
 const PIPELINE_HASH: &str = include_str!(concat!(env!("OUT_DIR"), "/pipeline.hash"));
 /// Written last into an unpacked pipeline directory.
@@ -66,10 +66,10 @@ pub fn fam_path(organelle: &str) -> Result<PathBuf> {
     Ok(fam)
 }
 
-/// The Python poa's pipeline/ directory as the port reads it (its reference files, at the same
-/// paths): $POA_PIPELINE_DIR if set (a poa checkout's src/poa/pipeline), else the embedded copy,
-/// unpacked once into the cache under a name of its own hash (whole or not at all: into a
-/// temporary directory, then renamed).
+/// The reference tree as the port reads it (data/pipeline/: the Python poa's pipeline/ reference
+/// files, at the same paths): $POA_PIPELINE_DIR if set (a poa checkout's data/pipeline), else
+/// the embedded copy, unpacked once into the cache under a name of its own hash (whole or not at
+/// all: into a temporary directory, then renamed).
 pub fn pipeline_dir() -> Result<PathBuf> {
     if let Some(d) = std::env::var_os("POA_PIPELINE_DIR").filter(|d| !d.is_empty()) {
         return Ok(d.into());

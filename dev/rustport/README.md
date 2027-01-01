@@ -229,3 +229,10 @@ rust/NOTICE (what the binary embeds and under which licence). A local `dist buil
 binary that needs glibc 2.34. `.github/workflows/rust.yml` runs `cargo test --locked` on Linux and both macOS runners,
 plus `cargo check` on Rust 1.91: mmat 0.4.0 declares rust-version 1.91, which a clean-clone dry run found (the crate
 first said 1.89). `recipe/` builds the binary with `cargo install` for bioconda (on hold).
+
+Step 6 (2027-01-01), the Python pipeline removed. What is left in `src/poa` is the 24 files the reference builders
+import (the five builder scripts, `frameshift_reference` and `column_mask` with the modules under them), with 44 of the
+Python tests. The reference data moved to `data/` and `data/pipeline/` with `git mv`, the paths inside kept, so build.rs
+packs the same archive: build 8 gave the same hash (9cb906ef0a8977ce) and a release binary byte-identical to
+build 7's (poa-rs-05b9a8ab), with every test passing. The harnesses keep running the Python from frozen copies: `src_golden/`
+(695503d) for `poa run`, `src_dataset/` (4354a8f) for the dataset scripts.

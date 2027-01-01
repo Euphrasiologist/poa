@@ -44,8 +44,8 @@ with the same warning.
 
 `restore`, `promote` and `reannotate` change `ROOT/data/`. They move the files they replace into
 the species' `superseded/` and delete nothing. Each logs what it did to
-`ROOT/meta/promotion_log_<timestamp>.tsv`. The module READMEs under `src/poa/pipeline/` explain
-each step's rules and where they came from.
+`ROOT/meta/promotion_log_<timestamp>.tsv`. The Python modules' READMEs ([modules/](modules/),
+especially [linearize](modules/linearize.md)) explain each step's rules and where they came from.
 
 ## A dataset from start to end
 
@@ -65,7 +65,7 @@ poa dataset qc -t 16                              # the gate again, on the promo
 The table-writing steps are incremental, as the Python's were. A species is recomputed when its
 input is newer than the table, or with `--force`. `--species-list FILE` limits a step to the
 species named. `poa dataset qc-reference --out DIR` writes the reference that `poa run` builds
-into the binary (`src/poa/pipeline/qc_basic_stats/reference/`; rebuild after replacing it).
+into the binary (`data/pipeline/qc_basic_stats/reference/`; rebuild after replacing it).
 
 ## Programs it runs
 

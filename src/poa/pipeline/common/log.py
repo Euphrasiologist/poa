@@ -1,10 +1,9 @@
-"""Logging for poa's stages.
+"""Logging for the reference builders.
 
 Library code logs through `logging.getLogger(__name__)` and never
-configures anything; entry points (`poa`, each stage's main()) call
+configures anything; entry points (each builder's main()) call
 setup_logging() once. Records go to stderr as "[info] ...", "[warn] ...",
-"[err] ...": the format the stages printed before they used logging,
-which `poa run` (and tests/smoke/run_smoke.sh) still scan stage logs for.
+"[err] ...", the format poa's logs use.
 """
 
 from __future__ import annotations

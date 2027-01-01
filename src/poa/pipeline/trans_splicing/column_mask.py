@@ -29,9 +29,9 @@ import re
 import sys
 from pathlib import Path
 
+from poa import PIPELINE_DIR
 from poa.pipeline.common import lineage as lin
 
-PIPELINE_DIR = Path(__file__).resolve().parents[1]
 MASK_NAME = "whole_gene_mask.tsv"
 MIN_UNALIGNED = 0.8
 MIN_GENES = 5

@@ -3,6 +3,7 @@
 A record of the scripts and small tables, as run on the Sanger farm (2026-11-28/29). Paths are those of the farm and
 of `build/`, which is not in the repository (runs, logs and the PMGA and PGA outputs stay there). They are not part of
 the package.
+They ran the Python poa, which is in the repository's history up to tag 0.4.0.
 
 - `bench034/`: poa 0.3.4 against PMGA on 22 angiosperm mitogenomes, plus poa's held-out tests (angiosperms with
   RNA-seq, ferns, horsetails, clubmosses, exon placement, gene ends, recall). See its README;

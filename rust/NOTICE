@@ -14,7 +14,7 @@ poa's own code is MIT (LICENSE). The binary also contains:
 Its licence is thus MIT AND GPL-3.0; the GPL text is in
 LICENSE-GPL-3.0. The source is at https://github.com/Euphrasiologist/poa.
 
-The two notices below are src/poa/data/oatkdb/NOTICE and src/poa/data/rrna/NOTICE
+The two notices below are data/oatkdb/NOTICE and data/rrna/NOTICE
 of the source, as they are.
 
 

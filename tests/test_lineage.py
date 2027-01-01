@@ -15,10 +15,9 @@ from pathlib import Path
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
-PIPELINE = REPO / "src" / "poa" / "pipeline"
+PIPELINE = REPO / "data" / "pipeline"
 sys.path.insert(0, str(REPO / "src"))
 from poa.pipeline.common import lineage as lin  # noqa: E402
-from poa.pipeline.editing import scan as scan_editing  # noqa: E402
 
 GENES = ["atp4", "ccmB", "ccmC", "mttB", "rps14"]
 
@@ -128,28 +127,6 @@ class EditingSites(unittest.TestCase):
         self.assertFalse(lin.follows_sites({"mito": (5, 5), "pltd": (3, 3)}))
         self.assertFalse(lin.follows_sites({}))
 
-    def test_known_site_calls(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            header = "\t".join("ARNDCQEGHILKMFPSTWYV")
-            row = "\t".join(["0.0"] * 20)
-            sites, plain = Path(tmp) / "mito" / "nad3.pssm", Path(tmp) / "mito" / "rps2.pssm"
-            sites.parent.mkdir()
-            sites.write_text(f"{header}\tedit\n" + "".join(f"{row}\t{e}\n" for e in ("0", "0.5", "0", "1")))
-            plain.write_text(f"{header}\n{row}\n{row}\n")
-            self.assertEqual(scan_editing.site_columns(sites), [False, True, False, True])
-            self.assertIsNone(scan_editing.site_columns(plain))
-            rows = [dict(organelle="mito", profile=str(p)) for p in (sites, plain)]
-            edits = pd.DataFrame(
-                [
-                    ("Rose", "mito", "nad3", "1", "C>U"),
-                    ("Rose", "mito", "nad3", "2", "C>U"),
-                    ("Rose", "mito", "nad3", "3", "U>C"),  # not a C-to-U edit
-                    ("Rose", "mito", "nad3", "4", "C>U"),  # an edit-made stop, past the last column
-                    ("Rose", "mito", "rps2", "1", "C>U"),  # a profile without sites
-                ],
-                columns=["species", "organelle", "gene", "profile_column", "edit"],
-            )
-            self.assertEqual(scan_editing.known_site_calls(edits, rows), {"Rose": {"mito": (1, 2)}})
 
     def test_load_site_species(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -172,18 +149,6 @@ class SplitRuns(unittest.TestCase):
         )
         self.moss = calls([("Moss", "mito", g, 600) for g in GENES] + [("Rose", "mito", g, 200) for g in GENES])
 
-    def test_assign_and_keep(self):
-        table = scan_editing.assign_lineages({"angiosperm": self.angio, "moss": self.moss}, None)
-        lineages = dict(zip(table["species"], table["lineage"]))
-        self.assertEqual(lineages, {"Moss": "moss", "Rose": "angiosperm"})
-        self.assertEqual(list(table.columns), lin.COLUMNS)
-        kept_a = scan_editing.keep_lineage(self.angio, lineages, "angiosperm")
-        kept_m = scan_editing.keep_lineage(self.moss, lineages, "moss")
-        # the moss keeps its plastid call from the default run, and loses nad5
-        # (no moss profile) rather than keeping the angiosperm correction
-        self.assertEqual(sorted(kept_a[kept_a.species == "Moss"].gene), ["psbA"])
-        self.assertEqual(sorted(kept_m.gene), sorted(GENES))
-        self.assertEqual(set(kept_a[kept_a.species == "Rose"].gene), set(GENES + ["nad5"]))
 
     def test_fern_borrows_the_default_references(self):
         # fern: no references of its own, never chosen automatically, and a
@@ -202,20 +167,6 @@ class SplitRuns(unittest.TestCase):
         self.assertIsNone(lin.stop_edit_penalty("angiosperm"))
         self.assertIsNone(lin.stop_edit_penalty("moss"))
         self.assertEqual(lin.choose(lin.margins(scores(100, 900)), lin.LINEAGES), "moss")  # fern is not looked for here
-
-    def test_forced_fern_keeps_the_default_run(self):
-        # a species forced to fern takes its mito rows from the default
-        # (angiosperm-profile) run, not from another lineage's
-        df = pd.DataFrame({"species": ["F", "F", "A"], "organelle": ["mito", "pltd", "mito"], "gene": ["atp4", "rbcL", "atp4"]})
-        lineages = {"F": "fern", "A": "angiosperm"}
-        kept = scan_editing.keep_lineage(df, lineages, lin.DEFAULT_LINEAGE)
-        self.assertEqual(len(kept), 3)
-        self.assertTrue(scan_editing.keep_lineage(df, lineages, "moss").empty)
-
-    def test_forced(self):
-        table = scan_editing.assign_lineages({"angiosperm": self.angio, "moss": self.moss}, "angiosperm")
-        self.assertEqual(set(table["lineage"]), {"angiosperm"})
-        self.assertEqual(set(table["decided_by"]), {"forced"})
 
 
 class FernReferences(unittest.TestCase):
@@ -246,19 +197,6 @@ class FernReferences(unittest.TestCase):
         pssm.write_text("A\tR\n" + "".join(f"{i}.0\t0.0\n" for i in range(6)))
         self.assertEqual(cm.apply_mask(pssm, {0, 3}), 2)
         self.assertEqual([line.split("\t")[0] for line in pssm.read_text().splitlines()[1:]], ["1.0", "2.0", "4.0", "5.0"])
-
-    def test_fern_templates_are_bundled_and_used(self):
-        from poa.pipeline.trans_splicing import reconstruct
-        from poa.pipeline.trans_splicing.reference_genes import LINEAGE_MITOGENOMES
-
-        self.assertIn("fern", LINEAGE_MITOGENOMES)
-        profiles = lin.trans_splicing_reference(PIPELINE, "fern") / "profiles"
-        self.assertTrue((profiles / "rps10" / "exon1.pssm").exists())
-        self.assertFalse((profiles / "rps10" / "exon2.pssm").exists())  # one exon in ferns
-        self.assertFalse((profiles / "ccmFc").exists())  # lost from fern mitogenomes
-        # fern: its own exon templates, the angiosperm editing profiles
-        self.assertEqual(reconstruct.template_lineage("fern"), "fern")
-        self.assertEqual(lin.reference("fern"), lin.DEFAULT_LINEAGE)
 
 
 class FernEditingProfiles(unittest.TestCase):
@@ -334,51 +272,11 @@ class LineageSplicedGenes(unittest.TestCase):
         self.assertEqual(len(every), len(set(every)))
         self.assertTrue({"atp1", "cox1", "atp6", "nad3"} <= set(every))
 
-    def test_editing_leaves_them_out(self):
-        self.assertEqual(scan_editing.lineage_spliced("angiosperm"), set())
-        self.assertEqual(scan_editing.lineage_spliced("auto"), set())
-        self.assertEqual(scan_editing.lineage_spliced("fern"), {"atp1", "cox1", "rps14"})
-        self.assertEqual(scan_editing.lineage_spliced("horsetail"), {"cox1"})
-        rows = [
-            {"organelle": "mito", "gene": "cox1|ctg1:5-900"},
-            {"organelle": "mito", "gene": "cox3|ctg1:1000-1800"},
-            {"organelle": "pltd", "gene": "cox1|ctg1:5-900"},
-        ]
-        self.assertEqual(scan_editing.without_genes(rows, set()), rows)
-        self.assertEqual(scan_editing.without_genes(rows, {"cox1"}), rows[1:])
-
-    def test_templates(self):
-        from poa.pipeline.editing import lineage_profiles as lp
-        from poa.pipeline.trans_splicing import reconstruct
-
-        fern = lin.trans_splicing_reference(PIPELINE, "fern") / "profiles"
-        for gene in ("atp1", "cox1", "rps14"):
-            self.assertTrue((fern / gene / "exon2.pssm").exists(), gene)
-            self.assertFalse((fern / gene / "exon3.pssm").exists(), gene)
-            self.assertNotIn(gene, lp.LINEAGE_GENES["fern"])
-        # no template for them in a lineage that does not splice them
-        self.assertFalse((lin.trans_splicing_reference(PIPELINE, "moss") / "profiles" / "cox1").exists())
-        self.assertFalse((lin.trans_splicing_reference(PIPELINE, "angiosperm") / "profiles" / "cox1").exists())
-        self.assertEqual(reconstruct.template_lineage("fern"), "fern")
-
 
 class HorsetailAndLycophyte(unittest.TestCase):
     """Two more lineages chosen only with --lineage, each with its own
     exon templates and editing profiles on top of the angiosperm ones."""
 
-    def test_registered(self):
-        from poa.pipeline.trans_splicing import reconstruct
-
-        for name in ("horsetail", "lycophyte"):
-            self.assertIn(name, lin.CHOICES)
-            self.assertNotIn(name, lin.LINEAGES)  # never picked automatically
-            self.assertEqual(lin.reference(name), lin.DEFAULT_LINEAGE)
-            self.assertEqual(reconstruct.template_lineage(name), name)
-            self.assertIsNone(lin.reverse_edit_penalty(name))
-            self.assertIsNone(lin.junction_slide(name))
-        # horsetails edit C to U only; clubmosses have a few stop codons edited away
-        self.assertIsNone(lin.stop_edit_penalty("horsetail"))
-        self.assertEqual(lin.stop_edit_penalty("lycophyte"), 2.5)
 
     def test_horsetail_references(self):
         from poa.pipeline.editing import lineage_profiles as lp
@@ -443,22 +341,6 @@ class Liverwort(unittest.TestCase):
         self.assertIsNone(lin.stop_edit_penalty("liverwort"))
         self.assertIsNone(lin.edit_penalty("liverwort"))
 
-    def test_spliced_genes(self):
-        from poa.pipeline.trans_splicing import reference_genes as rg
-
-        genes = rg.mito_spliced("liverwort")
-        self.assertTrue({"atp1", "atp9", "cob", "cox1", "cox3", "nad3", "nad4L", "rps14"} <= set(genes))
-        # a pseudogene in nearly every liverwort: no template
-        self.assertNotIn("nad7", genes)
-        self.assertIn("nad7", rg.mito_spliced("angiosperm"))
-        self.assertIn("nad7", rg.mito_spliced())
-        templates = lin.trans_splicing_reference(PIPELINE, "liverwort") / "profiles"
-        for gene in genes:
-            self.assertTrue((templates / gene / "whole_gene.pssm").exists(), gene)
-        self.assertFalse((templates / "nad7").exists())
-        # cox1 has ten exons in most liverworts; the others have lost introns and are not in the slots
-        self.assertTrue((templates / "cox1" / "exon10.pssm").exists())
-        self.assertEqual(scan_editing.lineage_spliced("liverwort"), set(rg.LINEAGE_EXTRA_SPLICED["liverwort"]))
 
     def test_profiles(self):
         from poa.pipeline.editing import lineage_profiles as lp
@@ -471,16 +353,6 @@ class Liverwort(unittest.TestCase):
         self.assertNotIn("matR", have)
         self.assertEqual(set(have) - set(lp.LIVERWORT_GENES), set())
         self.assertEqual(len(rg.LIVERWORT_MITOGENOMES), 27)
-
-
-class EditCost(unittest.TestCase):
-    """A lineage's own cost of a C-to-U edit (moss)."""
-
-    def test_moss_only(self):
-        self.assertEqual(lin.edit_penalty("moss"), 6.0)
-        for name in ("angiosperm", "liverwort", "fern", "horsetail", "lycophyte", "auto"):
-            self.assertIsNone(lin.edit_penalty(name))
-        self.assertGreater(lin.edit_penalty("moss"), scan_editing.DEFAULT_EDIT_PENALTY)
 
 
 class LineagePlastid(unittest.TestCase):
@@ -531,27 +403,6 @@ class LineagePlastid(unittest.TestCase):
             self.assertNotIn(acc, lp.refseq_plastid_proteins(name, (acc,))["rbcL"])
             have = {p.stem for p in (lin.editing_profiles(PIPELINE, name) / "pltd").glob("*.pssm")}
             self.assertTrue({"rbcL", "atpA", "psbB"} <= have, name)
-
-    def test_reconstruct_uses_them_for_that_lineage_only(self):
-        from poa.pipeline.trans_splicing import reconstruct
-        from poa.pipeline.trans_splicing import reference_genes as rg
-
-        # reconstruct's own pipeline dir: with poa installed, another test
-        # module may have imported it from site-packages rather than src/
-        own = rg.reference_dir(reconstruct.PIPELINE_DIR, "pltd", "fern") / "profiles" / "ndhB"
-        shared = rg.reference_dir(reconstruct.PIPELINE_DIR, "pltd") / "profiles" / "ndhB"
-        self.assertTrue(reconstruct.on_lineage_plastid_templates({"template_dir": str(own)}, "fern"))
-        self.assertFalse(reconstruct.on_lineage_plastid_templates({"template_dir": str(shared)}, "fern"))
-        self.assertFalse(reconstruct.on_lineage_plastid_templates({"template_dir": str(own)}, "angiosperm"))
-
-    def test_no_recurrence_count_on_own_plastid_profiles(self):
-        shifts = pd.DataFrame(
-            [("Fern", "pltd", "rpoC2", 100), ("Fern", "pltd", "rpoB", 50)],
-            columns=["species", "organelle", "gene", "profile_column"],
-        )
-        out = scan_editing.add_recurrence(shifts, {"Fern": "fern"}, own_plastid={("Fern", "rpoC2")})
-        self.assertEqual(out["dtol_assemblies"].iloc[0], "")
-        self.assertNotEqual(out["dtol_assemblies"].iloc[1], "")
 
 
 class References(unittest.TestCase):

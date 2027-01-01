@@ -2,13 +2,13 @@
 
     python -m poa.pipeline.editing.frameshift_reference EDITING_TSV [RECONSTRUCTED_TSV]
 
-EDITING_TSV is editing/results/frameshifts.tsv from a run over the whole
-dataset (or orfedit's own --frameshifts-out, gene labels with their copy),
-RECONSTRUCTED_TSV trans_splicing/results/reconstructed_frameshifts.tsv,
-both with the default lineage's profiles. Writes, per source (editing,
-reconstruction), organelle, gene and profile column, the number of
-assemblies with a frameshift there; scan.add_recurrence counts those
-within a few columns of each new frameshift.
+EDITING_TSV is every sample's tables/frameshifts.tsv from `poa run`, joined
+(one header; it has the species column), or orfedit's own --frameshifts-out
+(gene labels with their copy); RECONSTRUCTED_TSV the same of
+tables/reconstructed_frameshifts.tsv. Both from runs with the default
+lineage's profiles. Writes, per source (editing, reconstruction), organelle,
+gene and profile column, the number of assemblies with a frameshift there;
+poa counts those within a few columns of each new frameshift.
 """
 
 from __future__ import annotations
@@ -18,7 +18,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from poa.pipeline.editing.scan import FRAMESHIFT_REFERENCE
+from poa import PIPELINE_DIR
+
+# read by poa (editing and trans_splicing) for each new frameshift's recurrence
+FRAMESHIFT_REFERENCE = PIPELINE_DIR / "editing" / "reference" / "frameshifts_dtol.tsv"
 
 
 def count(path: Path, source: str) -> pd.DataFrame:

@@ -2,33 +2,25 @@
 requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
+# poa is the Rust binary (rust/). This is the Python that builds the reference profiles and
+# tables the binary embeds (data/pipeline/); it reads and writes data/pipeline/ of the checkout,
+# so install it editable: pip install -e .
 [project]
-name = "poa"
+name = "poa-references"
 version = "0.4.0"
-description = "Plant organelle annotator: gene calling, RNA-editing-aware ORFs, spliced-gene reconstruction and contig/unitig GFF3 for plant mitochondrial and plastid genomes"
-readme = "README.md"
-license = "MIT AND GPL-3.0-only"
-license-files = ["LICENSE", "src/poa/data/*/NOTICE"]
+description = "Builds the reference profiles the poa binary embeds (development only)"
+readme = "docs/python.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [{ name = "Max Brown" }]
-dependencies = ["pandas>=2,<3", "numpy", "biopython", "click>=8"]
+dependencies = ["pandas>=2,<3", "numpy", "biopython"]
 
 [project.urls]
 Homepage = "https://github.com/Euphrasiologist/poa"
 
-[project.scripts]
-poa = "poa.cli:main"
-
 [tool.setuptools.packages.find]
 where = ["src"]
-
-# ship the whole tree, not just modules: the command-line wrappers (src/),
-# shell helpers, READMEs and bundled reference data
-[tool.setuptools.package-data]
-"*" = ["**/*"]
-
-[tool.setuptools.exclude-package-data]
-"*" = ["**/__pycache__/*", "**/*.pyc", "**/lineages/*/plastid/genbank/*"]
 
 [tool.black]
 line-length = 120

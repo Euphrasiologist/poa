@@ -21,8 +21,9 @@ poa check                                          # ends "all good"
 
 The Linux binary needs glibc 2.34 or later (Ubuntu 22.04, RHEL 9); elsewhere, build from source.
 minimap2 on the PATH is optional: the QC table's cross-organelle check runs it. Bioconda's `poa`
-is a different tool, the POA v2 aligner. The Python package in this repository runs the same
-pipeline and builds the references ([docs/python.md](docs/python.md)).
+is a different tool, the POA v2 aligner. The Python in `src/poa` only builds the references the
+binary embeds ([docs/python.md](docs/python.md)); the Python pipeline poa was ported from is at
+tag 0.4.0.
 
 ## Usage
 

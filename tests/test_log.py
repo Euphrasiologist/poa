@@ -9,15 +9,12 @@ from __future__ import annotations
 import contextlib
 import io
 import logging
-import shutil
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from poa import run  # noqa: E402
 from poa.pipeline.common.log import StderrHandler, setup_logging  # noqa: E402
 
 log = logging.getLogger("poa.test")
@@ -44,17 +41,6 @@ class Logging(unittest.TestCase):
         setup_logging()
         setup_logging()
         self.assertEqual(sum(isinstance(h, StderrHandler) for h in logging.getLogger().handlers), 1)
-
-    def test_stage_log_captures_logging(self):
-        """poa run's per-stage log (fd 2 redirected to a file) gets log
-        records too, and a logged [err] fails the stage."""
-        setup_logging()
-        logs = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, logs)
-        run.run_stage("ok", lambda: log.info("fine"), logs)
-        self.assertEqual((logs / "ok.log").read_text(), "[info] fine\n")
-        with self.assertRaises(run.StageFailed):
-            run.run_stage("bad", lambda: log.error("broke"), logs)
 
 
 if __name__ == "__main__":
