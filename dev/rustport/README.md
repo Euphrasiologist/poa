@@ -182,6 +182,38 @@ programs as before, and the Python `poa check` still lists them. `qc_reference.p
 dataset scale, and for tier 2 of linearize a run over the raw reads (about 24 TB for the DToL set); they would still
 need minimap2, samtools and GraphAligner.
 
+Step 4b (2026-12-31 to 2027-01-01), the dataset-scale stages after all, as `poa dataset` (rust/src/dataset/:
+table.rs emulates the pandas record tables, qc.rs is qc_basic_stats 01-05 and qc_reference, linear.rs linearize 01,
+02 and 04, promote.rs 05-07, resolve.rs 03 and `_resolve_one.sh`). gfatk 0.9.0 runs as a library (its `resolve`
+feature); seqkit fx2tab -g, gfatools gfa2fa and samtools fasta -F 0x904 are replaced by own code. The harness is in
+`dataset/`:
+- `py_golden.sh TAG` and `rs_golden.sh TAG POA [THREADS]`: the read-only steps over the whole
+  plant_organellar_database (node-local root, data/ and meta/ symlinked), plus a `--species-list --force` rerun of
+  01-03 and linear on 10 species; `compare_dataset.py PY.tar.gz RS.tar.gz [NOSIMD_DIR]` compares the tarballs.
+  Tags py1 (Python, 49 min on one core) and rs2 (binary poa-rs-2683a998): 2,900 files, 2,896 byte-identical, 4
+  identical to the Python with numpy's SIMD sort off (the core-gene tables' tie order; numpy 2.5.3 sorts with
+  x86-simd-sort on AVX2, so the Python's order depends on the CPU; py1_nosimd/ holds the Python's tables with
+  `NPY_DISABLE_CPU_FEATURES="X86_V3 X86_V4"`, as py1's own check used pre-2.4 feature names), 0 differ.
+- `mut_golden.sh TAG POA`: restore, promote and reannotate on a farm of copied species (`mut_species.tsv`, 44
+  entries set up by `mut_farm.py` to reach every branch), seven steps per side. Tag mut1: both trees identical
+  afterwards, every stdout and promotion log identical.
+- `resolve_golden.sh TAG POA [THREADS]`: resolve-one against `_resolve_one.sh` on read subsets (Carlina vulgaris
+  plastid, 60,000 reads; Mertensia maritima mito, 200,000). Tag res1: segment FASTA, recruited reads (1,934 and
+  21,858), extract log and circuits identical, and the circuits equal the gfatk 0.9.0 binary's on poa's GAF;
+  GraphAligner's own GAF differed in 29 of 983,704 Mertensia alignments (equal-scoring placements on repeat copies,
+  broken differently by its threads).
+- `bench_dataset.sh TAG POA`: wall time and memory of the read-only steps, the Python against the binary, one node,
+  page cache warmed first. Tag bench2 (node-13-07, poa-rs-4ca499a3): all six steps 843 s in the Python, 144 s with
+  poa on 1 thread, 54 s on 4 (table in docs/dataset.md). A failed step is recorded, not fatal: bench1 stopped when
+  the Python's linear step hit its 120 s gfatk limit on Bolboschoenus maritimus' mito graph (a slower node).
+  bench2 showed poa's linear holding every sequence until the end (704 MB); it now writes each FASTA in the
+  parallel map. Tag rs3 (poa-rs-05b9a8ab, that fix): again 2,900 files, 2,896 identical, 4 core-gene tables equal
+  to the Python with SIMD off, 0 differ; linear's peak 74 MB on 4 threads. rs_golden records each step's peak RSS.
+A first rs_golden run sat 16 minutes at no CPU on one node (Lustre reads in `cl_sync_io_wait`); the script now prints
+the poa process's state once a minute. The Python side runs a frozen copy (`PYSRC`, default
+build/rustport/src_dataset/src), made once from the last commit with the Python:
+`git archive 4354a8f src/poa/__init__.py src/poa/pipeline/{__init__.py,common,qc_basic_stats,linearize,unitig_coords} | tar x -C build/rustport/src_dataset`.
+
 Step 5 (2026-12-31), the 0.4.0 release prep. The crate uses mmhm 0.1.5 and mmhm-trnascan 0.1.0 from crates.io in
 place of the local path, and gains `poa check` (rust/src/check.rs: minimap2, the only program it can run, and the
 embedded references unpacked into the cache), a SIGPIPE reset so `poa check | head` ends quietly rather than

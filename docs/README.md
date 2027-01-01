@@ -7,6 +7,7 @@
 | [lineages.md](lineages.md) | the six reference lineages: how one is chosen, what each is built from, held-out results |
 | [organelle-transfers.md](organelle-transfers.md) | `--cross-search` and `--cross-align`: the other organelle's genes, and stretches shared with it |
 | [reference-data.md](reference-data.md) | the oatkDB databases, rRNA models, exon templates and editing profiles poa reads |
+| [dataset.md](dataset.md) | `poa dataset`: the QC gate, graph linearisation and promotion, run on a whole dataset, and how they were checked |
 | [python.md](python.md) | the Python package: install, the stages run on a whole dataset, tests, modules |
 
 The pipeline's modules have READMEs of their own under `src/poa/pipeline/`, and the reports in

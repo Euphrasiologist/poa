@@ -65,14 +65,14 @@ const COLUMNS: [&str; 20] = [
     "frameshifted_genes",
 ];
 
-static HEADER_RE: LazyLock<Regex> =
+pub(crate) static HEADER_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^>(\S+).*?length=(\d+).*?nv=(\d+).*?circular=(true|false)").unwrap());
-static SUBGRAPH_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Subgraph \d+:").unwrap());
-static TOTAL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Total number of subgraphs:\s*(\d+)").unwrap());
-static CIRCULAR_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Circular:\s*(\w+)").unwrap());
-static DEAD_END_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Dead-end nodes:\s*(\d+)").unwrap());
-static LENGTH_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Total sequence length:\s*(\d+)").unwrap());
-static COVERAGE_RE: LazyLock<Regex> =
+pub(crate) static SUBGRAPH_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Subgraph \d+:").unwrap());
+pub(crate) static TOTAL_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Total number of subgraphs:\s*(\d+)").unwrap());
+pub(crate) static CIRCULAR_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Circular:\s*(\w+)").unwrap());
+pub(crate) static DEAD_END_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Dead-end nodes:\s*(\d+)").unwrap());
+pub(crate) static LENGTH_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"Total sequence length:\s*(\d+)").unwrap());
+pub(crate) static COVERAGE_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"Average coverage of total segments:\s*([\d.eE+-]+)").unwrap());
 
 /// A cell of a QC row, formatted as sample_qc.fmt formats it.
@@ -204,7 +204,7 @@ fn graph_metrics(n_subgraphs: Option<i64>, subgraphs: &[Subgraph], row: &mut Row
 }
 
 /// `gfatk stats GFA`'s report through gfatk's library (an error where the program would fail).
-fn gfatk_report(gfa: &Path) -> Result<String> {
+pub(crate) fn gfatk_report(gfa: &Path) -> Result<String> {
     if gfa.extension().is_none_or(|e| e != "gfa") {
         bail!("{}: Input is not a GFA.", gfa.display());
     }
@@ -319,7 +319,7 @@ fn size_z(length: &Val, organelle: &str, genus: Option<&str>, reference: &SizeRe
     }
 }
 
-fn merged_aligned_length(intervals: HashMap<String, Vec<(i64, i64)>>) -> i64 {
+pub(crate) fn merged_aligned_length(intervals: HashMap<String, Vec<(i64, i64)>>) -> i64 {
     let mut total = 0;
     for (_, mut spans) in intervals {
         spans.sort();

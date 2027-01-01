@@ -8,7 +8,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Args, Parser, Subcommand};
-use poa::{check, data, denovo, editing, gff, low_depth, run, sample_qc, splicing, transfers, unitig_coords};
+use poa::{check, data, dataset, denovo, editing, gff, low_depth, run, sample_qc, splicing, transfers, unitig_coords};
 
 #[derive(Parser)]
 #[command(
@@ -27,6 +27,9 @@ enum Cmd {
     Run(Box<RunCli>),
     /// Check the external program poa run can use (minimap2) and the embedded references
     Check,
+    /// Dataset-scale steps over every species of a data root (QC tables, linearisation)
+    #[command(subcommand)]
+    Dataset(dataset::Cmd),
     /// One stage of poa run on a work directory (OUTDIR/work) set up by the Python poa
     #[command(subcommand, hide = true)]
     Stage(Stage),
@@ -284,6 +287,7 @@ fn main() -> ExitCode {
     let r = match Cli::parse().cmd {
         Cmd::TrnascanSe { args } => std::process::exit(denovo::trnascan::trnascan_se(args)),
         Cmd::Check => return ExitCode::from(check::check()),
+        Cmd::Dataset(c) => dataset::run(c),
         Cmd::Run(a) => match run::run(&a.args()) {
             Ok(code) => return ExitCode::from(code),
             Err(e) => Err(e),

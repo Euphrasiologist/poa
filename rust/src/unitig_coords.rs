@@ -231,6 +231,39 @@ fn find_with_tolerance(doubled: &[u8], hay_len: usize, needle: &[u8], max_trim: 
     (hits(doubled, hay_len, middle(hi)).into_iter().map(|p| (p - hi).rem_euclid(len)).collect(), hi)
 }
 
+/// graph_coverage.unitig_content_placed: the share (0-1) of a graph's unitig bp found in a contig
+/// FASTA, either strand, with the trim tolerance of the unitig maps. The gate of the gfatk resolve
+/// promotions (`poa dataset promote` and `restore`).
+pub(crate) fn unitig_content_placed(gfa: &Path, ctg_fasta: &Path) -> Result<f64> {
+    let g = read_gfa(gfa)?;
+    let c = read_ctg_fasta(ctg_fasta)?;
+    let total: i64 = g.names.iter().map(|n| g.seqs[n].len() as i64).sum();
+    if total == 0 || c.seqs.is_empty() {
+        return Ok(0.0);
+    }
+    let doubled: Vec<(Vec<u8>, usize)> = c
+        .names
+        .iter()
+        .map(|n| {
+            let s = c.seqs[n].as_bytes();
+            ([s, s].concat(), s.len())
+        })
+        .collect();
+    let mut placed = 0i64;
+    for n in &g.names {
+        let useq = &g.seqs[n];
+        let max_trim = MAX_TRIM_BP.min(useq.len() as i64 / 4);
+        let rc = revcomp(useq);
+        let found = doubled.iter().any(|(d, len)| {
+            [useq.as_bytes(), rc.as_bytes()].iter().any(|needle| !find_with_tolerance(d, *len, needle, max_trim).0.is_empty())
+        });
+        if found {
+            placed += useq.len() as i64;
+        }
+    }
+    Ok(placed as f64 / total as f64)
+}
+
 fn mtime(p: &Path) -> Result<std::time::SystemTime> {
     Ok(fs::metadata(p).with_context(|| format!("reading {}", p.display()))?.modified()?)
 }

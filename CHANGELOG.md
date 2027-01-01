@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+- `poa dataset`: the stages run on a whole dataset, in Rust. These are the QC gate
+  (`qc_basic_stats` 01-05) and the reference `poa run` scores samples against (`qc-reference`).
+  They also cover linearising the assembly graphs (`linear`, `resolve-targets`, `resolve`,
+  `resolve-one`, `resolve-summary`) and promoting resolved genomes into the dataset (`restore`,
+  `promote`, `reannotate`). On the plant organellar dataset (1,458 species), 2,896 of the 2,900
+  files written are byte-identical to the Python scripts'. The other 4 are the core-gene tables:
+  their order among genes of equal prevalence is numpy's sort, which in the Python depends on
+  the CPU (x86-simd-sort with AVX2). poa uses numpy's scalar order on every CPU, which is
+  identical to the Python's with numpy's SIMD sort turned off. `restore`, `promote` and `reannotate`
+  leave the same tree and logs as the Python on 44 species set up to reach every branch.
+  `resolve-one` writes the same recruited reads and circuits as `_resolve_one.sh`. gfatk resolve
+  runs as a library, and samtools is no longer needed. The six steps that only read the dataset
+  take 54 s on 4 threads, against 843 s for the Python scripts on the same node. See
+  docs/dataset.md.
+- `poa check` reports GraphAligner and oatk's pathfinder too, the programs `poa dataset` runs.
+  When minimap2, GraphAligner or pathfinder is not on PATH, `poa dataset` and `poa check` look for
+  it where the Python poa did.
+
 ## 0.4.0 (Parablechnum)
 
 poa is one Rust binary. `poa run` in Rust (`rust/`) writes what the Python

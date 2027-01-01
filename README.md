@@ -50,7 +50,8 @@ poa run --mito $M.ctg.fasta.gz --mito-gfa $M.gfa.gz --pltd $P.ctg.fasta.gz --plt
 | Command | What it does |
 |---|---|
 | `poa run` | annotates one sample's mitochondrial and/or plastid assembly |
-| `poa check` | reports minimap2 and unpacks the built-in references into the cache |
+| `poa check` | reports the external programs it can use and unpacks the built-in references into the cache |
+| `poa dataset` | the stages run on a whole dataset: the QC gate, graph linearisation, promotion of resolved genomes ([docs/dataset.md](docs/dataset.md)) |
 
 | Option of `poa run` | What it is for |
 |---|---|
@@ -137,8 +138,7 @@ on 29 of them. The accuracy figures above therefore hold for 0.4.0.
 - Genes whose exon count differs from their template, and gene ends the references disagree on
   (ccmFc, rpl2), are the commonest errors left.
 - With a GFA, a gene across a circular contig's origin stays split in two, with a warning.
-- No Windows binary. The dataset-scale stages (dataset QC gate, graph linearisation) are only in
-  the Python package.
+- No Windows binary.
 
 ## More
 

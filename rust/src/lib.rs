@@ -8,6 +8,7 @@
 pub mod check;
 
 pub mod data;
+pub mod dataset;
 pub mod denovo;
 pub mod editing;
 pub mod frame;

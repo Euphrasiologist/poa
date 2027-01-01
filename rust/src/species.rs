@@ -35,13 +35,31 @@ pub struct Assembly {
 }
 
 /// species_discovery.SpeciesFiles: the run a species directory holds (the best of its run
-/// prefixes) and that run's non-empty contig FASTA and GFA.
+/// prefixes) and that run's non-empty files.
 #[derive(Debug, Clone)]
 pub struct SpeciesFiles {
     pub species: String,
     pub run_prefix: String,
     pub ctg_fasta: Option<PathBuf>,
     pub gfa: Option<PathBuf>,
+    pub ctg_bed: Option<PathBuf>,
+    pub bed: Option<PathBuf>,
+    pub annot: Option<PathBuf>,
+    /// how many run prefixes the directory holds
+    pub n_candidates: usize,
+}
+
+impl SpeciesFiles {
+    /// SpeciesFiles.status: ok (has contigs), no_ctg_fasta (a graph only) or missing_gfa.
+    pub fn status(&self) -> &'static str {
+        if self.ctg_fasta.is_some() {
+            "ok"
+        } else if self.gfa.is_some() {
+            "no_ctg_fasta"
+        } else {
+            "missing_gfa"
+        }
+    }
 }
 
 fn size_if_nonempty(p: &Path) -> Option<u64> {
@@ -59,6 +77,7 @@ pub fn resolve_files(dir: &Path, organelle: &str) -> Result<Option<SpeciesFiles>
         "gfa" => format!(".{organelle}.gfa"),
         "ctg_bed" => format!(".{organelle}.ctg.bed"),
         "ctg_fasta" => format!(".{organelle}.ctg.fasta"),
+        "bed" => format!(".{organelle}.bed"),
         _ => format!(".annot_{organelle}.txt"),
     };
     let mut prefixes = Vec::new();
@@ -97,7 +116,48 @@ pub fn resolve_files(dir: &Path, organelle: &str) -> Result<Option<SpeciesFiles>
         run_prefix: p.clone(),
         ctg_fasta: file("ctg_fasta"),
         gfa: file("gfa"),
+        ctg_bed: file("ctg_bed"),
+        bed: file("bed"),
+        annot: file("annot"),
+        n_candidates: prefixes.len(),
     }))
+}
+
+/// species_discovery.discover_all with a species filter, for the dataset stages: every species
+/// directory under the organelle's data root, by name, with its run (None if it has none:
+/// status missing_gfa, no candidates).
+pub fn discover_dirs(
+    root: &Path,
+    organelle: &str,
+    filter: Option<&HashSet<String>>,
+) -> Result<Vec<(String, Option<SpeciesFiles>)>> {
+    let data = root.join("data").join(data_dir(organelle));
+    let mut dirs: Vec<PathBuf> = fs::read_dir(&data)
+        .with_context(|| format!("reading {}", data.display()))?
+        .filter_map(|e| e.ok().map(|e| e.path()))
+        .filter(|p| p.is_dir())
+        .collect();
+    dirs.sort();
+    let mut out = Vec::new();
+    for d in dirs {
+        let name = d.file_name().unwrap_or_default().to_string_lossy().into_owned();
+        if filter.is_some_and(|f| !f.contains(&name)) {
+            continue;
+        }
+        let files = resolve_files(&d, organelle)?;
+        if let Some(f) = files.as_ref().filter(|f| f.n_candidates > 1) {
+            eprintln!("[warn] {name} ({organelle}): {} candidate runs; selected run prefix '{}'", f.n_candidates, f.run_prefix);
+        }
+        out.push((name, files));
+    }
+    Ok(out)
+}
+
+/// species_discovery.load_species_list: the names in a file, one per line, blank lines and
+/// lines starting with '#' left out.
+pub fn load_species_list(path: &Path) -> Result<HashSet<String>> {
+    let text = fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+    Ok(text.lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')).map(|l| l.trim().to_string()).collect())
 }
 
 /// The assembly in a species directory if its run has a non-empty contig FASTA (status ok).

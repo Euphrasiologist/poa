@@ -1,0 +1,60 @@
+# The species of the promote / reannotate / restore golden (mut_golden.sh), chosen from the dataset's resolve targets
+# to reach every branch. organelle, species, how the farm copy is set up:
+#   asis       the species' data dir copied as it is
+#   unpromote  a promoted contig put back as it was before 05: the gfatk circuit (and 06's ctg.bed and annot copy)
+#              taken out, superseded/'s originals moved back
+#   missing    the current ctg.fasta removed (a genome oatk resolved that never reached data/, as 07 was written for)
+#   empty      the current ctg.fasta emptied
+#   nogfa      a resolve FASTA (copied from the species named after the colon) for a species with no data dir
+# Every target's resolve FASTA, .version and work/*.resolve.log are copied as they are.
+# mito promoted, as they are: already_promoted; restore's keep / revert
+mito	Adiantum_capillus_veneris	asis
+mito	Asplenium_marinum	asis
+mito	Cerastium_semidecandrum	asis
+mito	Selaginella_selaginoides	asis
+mito	Phacelia_tanacetifolia	asis
+# mito promoted, set back: promote's own path (circuit_resolved, below the gate), then reannotate
+mito	Allium_vineale	unpromote
+mito	Angelica_archangelica	unpromote
+mito	Asplenium_scolopendrium	unpromote
+mito	Azolla_filiculoides	unpromote
+mito	Cerastium_glomeratum	unpromote
+mito	Dryopteris_dilatata	unpromote
+mito	Eriophorum_latifolium	unpromote
+mito	Geranium_sanguineum	unpromote
+mito	Plantago_maritima	unpromote
+mito	Smyrnium_perfoliatum	unpromote
+mito	Thymus_serpyllum	unpromote
+mito	Woodsia_ilvensis	unpromote
+# mito unjoined with circuits, resolved without, no circuits at all
+mito	Isoetes_lacustris	asis
+mito	Mertensia_maritima	asis
+mito	Silene_vulgaris	asis
+mito	Alnus_cordata	asis
+mito	Gunnera_tinctoria	asis
+mito	Bistorta_vivipara	asis
+mito	Fumaria_occidentalis	asis
+mito	Zz_no_gfa	nogfa:Mertensia_maritima
+# plastid promoted (kept) and reverted, as they are
+pltd	Geranium_molle	asis
+pltd	Hypericum_perforatum	asis
+pltd	Selaginella_selaginoides	asis
+pltd	Barbarea_vulgaris	asis
+pltd	Eriophorum_angustifolium	asis
+pltd	Geranium_sanguineum	asis
+pltd	Geranium_phaeum	unpromote
+# plastid restored by 07: resolved_genome_present as they are; recoverable / restore with the genome taken away
+pltd	Carduus_nutans	asis
+pltd	Corylus_avellana	asis
+pltd	Salix_viminalis	asis
+pltd	Trifolium_fragiferum	asis
+pltd	Carlina_vulgaris	missing
+pltd	Chamaenerion_angustifolium	missing
+pltd	Cyperus_fuscus	missing
+pltd	Juncus_squarrosus	missing
+pltd	Malus_domestica	missing
+pltd	Sphagnum_girgensohnii	missing
+pltd	Hedera_helix	empty
+# not a resolve target: restore's not_a_candidate
+mito	Acaena_ovalifolia	asis
+pltd	Acaena_ovalifolia	asis

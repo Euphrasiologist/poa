@@ -21,8 +21,8 @@ include = ["NOTICE", "../LICENSE"]
 anyhow = "1"
 clap = { version = "4.5", features = ["derive"] }
 flate2 = "1"
-# graph statistics for the QC table (gfatk stats as a library)
-gfatk = { version = "=0.9.0", default-features = false }
+# graph statistics for the QC table (gfatk stats as a library); linear, fasta and resolve for poa dataset
+gfatk = { version = "=0.9.0", default-features = false, features = ["resolve"] }
 # poa run sends each stage's output (and that of the programs it runs) to its log: dup2 on fds 1 and 2
 libc = "0.2"
 memchr = "2"

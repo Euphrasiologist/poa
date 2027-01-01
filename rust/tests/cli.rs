@@ -23,7 +23,7 @@ fn version_and_help() {
     assert!(out.status.success());
     assert_eq!(String::from_utf8_lossy(&out.stdout), format!("poa {}\n", env!("CARGO_PKG_VERSION")));
     let help = String::from_utf8(poa().arg("--help").output().unwrap().stdout).unwrap();
-    for shown in ["run", "check"] {
+    for shown in ["run", "check", "dataset"] {
         assert!(help.contains(&format!("  {shown} ")), "{shown} missing from --help:\n{help}");
     }
     // the harness's single stages, the tRNAscan-SE the tRNA stage runs, and pipeline-dir stay hidden
@@ -33,13 +33,47 @@ fn version_and_help() {
 }
 
 #[test]
+fn every_dataset_step_parses() {
+    let help = String::from_utf8(poa().args(["dataset", "--help"]).output().unwrap().stdout).unwrap();
+    let steps = [
+        "qc",
+        "gfa-stats",
+        "contig-stats",
+        "gene-matrix",
+        "core-genes",
+        "qc-summary",
+        "qc-reference",
+        "linear",
+        "resolve-targets",
+        "resolve-summary",
+        "resolve",
+        "resolve-one",
+        "promote",
+        "reannotate",
+        "restore",
+    ];
+    for step in steps {
+        assert!(help.contains(&format!("  {step} ")), "{step} missing from dataset --help:\n{help}");
+        let out = poa().args(["dataset", step, "--help"]).output().unwrap();
+        assert!(out.status.success(), "dataset {step} --help failed: {}", String::from_utf8_lossy(&out.stderr));
+    }
+    // reannotate needs its promotion log, resolve-one its species, organelle and graph
+    assert!(!poa().args(["dataset", "reannotate"]).output().unwrap().status.success());
+    assert!(!poa().args(["dataset", "resolve-one", "Sp"]).output().unwrap().status.success());
+}
+
+#[test]
 fn check_unpacks_the_references() {
     let dir = cache("cache_check");
-    // no minimap2: an empty PATH
+    // an empty PATH: minimap2 not found, or found only where `poa dataset` also looks (the Python
+    // poa's default path, which exists on the farm this was written on)
     let out = poa().arg("check").env("POA_CACHE", &dir).env("PATH", "").output().unwrap();
     let text = String::from_utf8_lossy(&out.stdout);
     assert!(out.status.success(), "{text}");
-    assert!(text.contains("minimap2      not found"), "{text}");
+    let line = text.lines().find(|l| l.contains("minimap2")).expect("a minimap2 line");
+    let at_default = std::path::Path::new("/software/team301/minimap2/minimap2").is_file();
+    let expected = if at_default { "(not on PATH: /software/team301/minimap2/minimap2, for poa dataset only)" } else { "not found" };
+    assert!(line.contains(expected), "{text}");
     assert!(text.trim_end().ends_with("all good"), "{text}");
     assert!(dir.join("oatkdb/viridiplantae_mito_v20250217/viridiplantae_mito_v20250217.fam").is_file());
     assert!(dir.join("oatkdb/viridiplantae_pltd_v20260928/viridiplantae_pltd_v20260928.fam").is_file());
